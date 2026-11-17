@@ -1,0 +1,13 @@
+cff-version: 1.2.0
+message: "If you use this dataset or code, please cite the paper below."
+title: "BankPairs-BR"
+authors:
+  - name: "Anonymous Author(s)"
+preferred-citation:
+  type: conference-paper
+  title: "BankPairs-BR: Paired Synthetic Messages for Testing Banking Guardrails in Portuguese"
+  authors:
+    - name: "Anonymous Author(s)"
+  collection-title: "Submitted to AINA 2027"
+  year: 2027
+license: MIT

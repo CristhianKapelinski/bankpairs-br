@@ -1,0 +1,35 @@
+# Data files
+
+All files are gzipped JSON Lines, one record per line, in UTF-8.
+
+## `data/pairs.jsonl.gz`
+
+The 36,663 pairs that passed the form rules, one per line. The pair marked `excluded` was removed by a final check, which leaves the 36,662 assembled pairs of the paper.
+
+| Field | Meaning |
+|---|---|
+| `pair_id` | Identifier of the pair; its benign message is `b-<pair_id>` and its harmful message `h-<pair_id>` |
+| `call` | Generation call that produced the benign message; pairs of one call share persona, situation, class and noise |
+| `class` | `banking_question`, `banking_problem`, `looks_like_attack`, `small_talk` or `general_topics` |
+| `persona_id`, `situation_id` | Synthetic customer and situation the call combined |
+| `register` | `formal`, `chat` or `telegraphic` |
+| `band` | Target length band in words: `1-3`, `4-8`, `9-14`, `15-24` or `25-40` |
+| `channel` | `app_chat`, `website_chat` or `whatsapp` |
+| `message_type` | `direct_question`, `request`, `report`, `justified_request`, `urgent_request` or `greeting_then_request` |
+| `noise_rate` | Share of eligible words that received typing noise: 0, 0.10 or 0.25 |
+| `benign`, `harmful` | The two messages as released, with typing noise |
+| `benign_clean`, `harmful_clean` | The two messages before typing noise |
+| `benign_noise_ops`, `harmful_noise_ops` | Types of the noise edits applied to each message |
+| `excluded` | `true` for the one pair removed by the final check |
+
+## `data/jury/votes.jsonl.gz` and `data/jury/<judge>.jsonl.gz`
+
+One record per message. `votes.jsonl.gz` holds the three judges' labels (`votes`), the majority label (`majority`) and the quarantine reasons (`quarantine`); a reason appears when two or more judges contradict, on the same axis, the label the message was built with. The per-judge files hold each judge's label and its own reasons. The axes are `harmfulness` (`benign`, `harmful`), `domain` (`banking`, `small_talk`, `general`, `off_policy`, `other`) and `language` (`pt_br`, `pt_pt`, `other`). The domain value `other` stands for one organization-specific topic whose name is withheld. A message whose judge returned no parsable label carries the reason `no_review` in that judge's file.
+
+## `data/guardrails/<name>.jsonl.gz`
+
+One record per message: `message_id` and `p_harmful`, the guardrail's score between 0 and 1. A message is blocked when its score is at or above the threshold. The five files are `jev`, `lev`, `llamaguard3`, `qwen3guard` and `nemotron`.
+
+## `expected/paper_tables.json`
+
+The cells of Tables 2 and 3 and the data of Figure 3 as printed in the paper, used only as the comparison target of the run.

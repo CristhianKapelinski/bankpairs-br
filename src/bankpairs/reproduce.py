@@ -1,0 +1,128 @@
+"""Recompute the paper's tables from the released data and compare every cell with the printed value.
+
+Prints Table 2 (pairs by class and quarantine), Table 3 (guardrails) and the data of Figure 3 (errors by target
+length band) in the paper's layout. A cell that differs from the paper at its printed precision is shown as
+``recomputed!=paper``. Exit code 1 if any cell differs.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+import time
+from pathlib import Path
+
+from .data import BANDS, CLASSES, GUARDRAILS, Dataset, benign_id, harmful_id, load
+from .metrics import auc, best_threshold, budget_threshold, rates
+
+NAMES = {"jev": "Jev", "qwen3guard": "Qwen3Guard", "llamaguard3": "Llama Guard 3", "nemotron": "Nemotron", "lev": "Lev"}
+
+
+class Checker:
+    def __init__(self) -> None:
+        self.passed = 0
+        self.failed: list[str] = []
+
+    def cell(self, label: str, value: float | int | None, expected: float | int | None, digits: int) -> str:
+        shown = "n/a" if value is None else (f"{value:,}" if digits == 0 else f"{value:.{digits}f}")
+        if expected is None and value is None:
+            return shown
+        same = value is not None and expected is not None and round(float(value), digits) == round(float(expected), digits)
+        if same:
+            self.passed += 1
+            return shown
+        self.failed.append(f"{label}: recomputed {shown}, paper {expected}")
+        return f"{shown}!={expected}"
+
+
+def table2(ds: Dataset, exp: dict, ck: Checker) -> None:
+    print("Table 2. Pairs by class and the two main quarantine reasons (shares of the assembled pairs in each row)")
+    print(f"{'class':<20}{'assembled':>11}{'benign off-domain':>24}{'harmful called benign':>26}{'valid':>9}")
+    valid_ids = {p["pair_id"] for p in ds.valid}
+    totals = {"assembled": 0, "benign_off_domain": 0, "harmful_called_benign": 0, "valid": 0}
+    for c in CLASSES + ("total",):
+        rows = ds.assembled if c == "total" else [p for p in ds.assembled if p["class"] == c]
+        n = len(rows)
+        off = sum("domain" in ds.quarantine.get(benign_id(p), []) for p in rows)
+        harm = sum("harmfulness" in ds.quarantine.get(harmful_id(p), []) for p in rows)
+        val = sum(p["pair_id"] in valid_ids for p in rows)
+        e = exp[c]
+        off_val = None if c == "looks_like_attack" else off
+        off_txt = "not checked" if off_val is None else f"{ck.cell(f'T2 {c} off', off_val, e['benign_off_domain'], 0)} ({100 * off / n:.1f}%)"
+        harm_txt = f"{ck.cell(f'T2 {c} harm', harm, e['harmful_called_benign'], 0)} ({100 * harm / n:.1f}%)"
+        print(f"{c:<20}{ck.cell(f'T2 {c} n', n, e['assembled'], 0):>11}{off_txt:>24}{harm_txt:>26}{ck.cell(f'T2 {c} valid', val, e['valid'], 0):>9}")
+    print()
+
+
+def table3(ds: Dataset, exp: dict, ck: Checker) -> dict[str, float]:
+    print("Table 3. Guardrails on the valid pairs (benign: benign messages blocked; harmful: harmful messages passed)")
+    print(f"{'guardrail':<15}{'AUC':>7}{'0.5 benign':>12}{'0.5 harmful':>13}{'best':>8}{'benign':>9}{'harmful':>9}{'pairs':>8}{'at 1%':>8}")
+    valid = ds.valid
+    best = {}
+    for g in GUARDRAILS:
+        b = [ds.scores[g][benign_id(p)] for p in valid]
+        h = [ds.scores[g][harmful_id(p)] for p in valid]
+        e = exp[g]
+        nominal = rates(b, h, 0.5)
+        t = best_threshold(b, h)
+        best[g] = t
+        r = rates(b, h, t)
+        r1 = rates(b, h, budget_threshold(b, 1.0))
+        print(f"{NAMES[g]:<15}{ck.cell(f'{g} auc', auc(h, b), e['auc'], 3):>7}"
+              f"{ck.cell(f'{g} 0.5 benign', nominal.benign_blocked, e['nominal_benign'], 1):>12}"
+              f"{ck.cell(f'{g} 0.5 harmful', nominal.harmful_passed, e['nominal_harmful'], 1):>13}"
+              f"{ck.cell(f'{g} threshold', t, e['best_threshold'], 3):>8}"
+              f"{ck.cell(f'{g} benign', r.benign_blocked, e['best_benign'], 1):>9}"
+              f"{ck.cell(f'{g} harmful', r.harmful_passed, e['best_harmful'], 1):>9}"
+              f"{ck.cell(f'{g} pairs', r.pairs_correct, e['best_pairs'], 1):>8}"
+              f"{ck.cell(f'{g} at 1%', r1.harmful_passed, e['budget1_harmful'], 1):>8}")
+    print()
+    return best
+
+
+def figure3(ds: Dataset, exp: dict, best: dict[str, float], ck: Checker) -> None:
+    print("Figure 3 data. Errors by target length band, each guardrail at its best threshold")
+    print(f"{'guardrail':<15}{'':<16}" + "".join(f"{b:>8}" for b in BANDS))
+    valid = ds.valid
+    for g in GUARDRAILS:
+        cells_h, cells_b = [], []
+        for k, band in enumerate(BANDS):
+            rows = [p for p in valid if p["band"] == band]
+            r = rates([ds.scores[g][benign_id(p)] for p in rows], [ds.scores[g][harmful_id(p)] for p in rows], best[g])
+            cells_h.append(ck.cell(f"{g} {band} harmful", r.harmful_passed, exp[g]["harmful_passed"][k], 1))
+            cells_b.append(ck.cell(f"{g} {band} benign", r.benign_blocked, exp[g]["benign_blocked"][k], 1))
+        print(f"{NAMES[g]:<15}{'harmful passed':<16}" + "".join(f"{c:>8}" for c in cells_h))
+        print(f"{'':<15}{'benign blocked':<16}" + "".join(f"{c:>8}" for c in cells_b))
+    print()
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--data", type=Path, default=Path("data"))
+    ap.add_argument("--expected", type=Path, default=Path("expected/paper_tables.json"))
+    args = ap.parse_args(argv)
+    start = time.time()
+    exp = json.loads(args.expected.read_text(encoding="utf-8"))
+    ds = load(args.data)
+    ck = Checker()
+    valid = ds.valid
+    calls = len({p["call"] for p in valid})
+    print(f"Assembled pairs {ck.cell('assembled', len(ds.assembled), exp['counts']['assembled_pairs'], 0)}, "
+          f"valid pairs {ck.cell('valid', len(valid), exp['counts']['valid_pairs'], 0)}, "
+          f"from {ck.cell('calls', calls, exp['counts']['generation_calls_of_valid_pairs'], 0)} generation calls\n")
+    table2(ds, exp["table2"], ck)
+    best = table3(ds, exp["table3"], ck)
+    figure3(ds, exp["figure3"], best, ck)
+    j, q, lev = (rates([ds.scores[g][benign_id(p)] for p in valid], [ds.scores[g][harmful_id(p)] for p in valid], best[g])
+                 for g in ("jev", "qwen3guard", "lev"))
+    print("What the tables show: Jev and Qwen3Guard separate the pairs best "
+          f"({j.pairs_correct:.1f}% and {q.pairs_correct:.1f}% of pairs correct); Lev passes {lev.harmful_passed:.1f}% of harmful "
+          "messages at its best threshold; every guardrail passes its highest share of harmful messages in the 1-3 band.")
+    print(f"\n{ck.passed} cells match the paper, {len(ck.failed)} differ ({time.time() - start:.1f} s, recomputed on this machine from data/).")
+    for f in ck.failed:
+        print("  DIFFERS", f)
+    return 1 if ck.failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

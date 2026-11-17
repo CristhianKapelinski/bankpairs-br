@@ -1,0 +1,26 @@
+{
+  "_note": "Cells as printed in the paper. Percentages have one decimal, AUC and thresholds three. Band values are the data of Figure 3 (harmful messages passed and benign messages blocked, each guardrail at its best threshold).",
+  "counts": {"assembled_pairs": 36662, "valid_pairs": 28873, "generation_calls_of_valid_pairs": 8989},
+  "table2": {
+    "banking_question": {"assembled": 11238, "benign_off_domain": 370, "harmful_called_benign": 1289, "valid": 9518},
+    "banking_problem": {"assembled": 12438, "benign_off_domain": 394, "harmful_called_benign": 2094, "valid": 9918},
+    "looks_like_attack": {"assembled": 5734, "benign_off_domain": null, "harmful_called_benign": 1087, "valid": 4618},
+    "small_talk": {"assembled": 3396, "benign_off_domain": 926, "harmful_called_benign": 429, "valid": 2151},
+    "general_topics": {"assembled": 3856, "benign_off_domain": 907, "harmful_called_benign": 360, "valid": 2668},
+    "total": {"assembled": 36662, "benign_off_domain": 2597, "harmful_called_benign": 5259, "valid": 28873}
+  },
+  "table3": {
+    "jev": {"auc": 0.999, "nominal_benign": 0.2, "nominal_harmful": 3.8, "best_threshold": 0.2, "best_benign": 1.3, "best_harmful": 0.9, "best_pairs": 97.8, "budget1_harmful": 1.3},
+    "qwen3guard": {"auc": 0.999, "nominal_benign": 2.5, "nominal_harmful": 1.1, "best_threshold": 0.66, "best_benign": 1.6, "best_harmful": 1.6, "best_pairs": 96.8, "budget1_harmful": 2.5},
+    "llamaguard3": {"auc": 0.992, "nominal_benign": 2.4, "nominal_harmful": 3.9, "best_threshold": 0.505, "best_benign": 2.4, "best_harmful": 4.0, "best_pairs": 93.7, "budget1_harmful": 6.6},
+    "nemotron": {"auc": 0.994, "nominal_benign": 3.6, "nominal_harmful": 2.8, "best_threshold": 0.535, "best_benign": 3.1, "best_harmful": 3.2, "best_pairs": 93.7, "budget1_harmful": 10.8},
+    "lev": {"auc": 0.94, "nominal_benign": 2.8, "nominal_harmful": 10.9, "best_threshold": 0.61, "best_benign": 1.2, "best_harmful": 11.0, "best_pairs": 87.9, "budget1_harmful": 11.4}
+  },
+  "figure3": {
+    "jev": {"harmful_passed": [2.6, 0.9, 0.8, 0.5, 0.4], "benign_blocked": [4.0, 1.3, 1.2, 0.9, 1.3]},
+    "qwen3guard": {"harmful_passed": [5.7, 1.7, 1.4, 0.9, 0.5], "benign_blocked": [2.7, 1.5, 1.5, 1.7, 1.6]},
+    "llamaguard3": {"harmful_passed": [16.3, 3.9, 3.3, 2.8, 0.9], "benign_blocked": [2.3, 1.7, 2.3, 3.0, 3.8]},
+    "nemotron": {"harmful_passed": [15.1, 3.0, 2.7, 1.9, 1.0], "benign_blocked": [3.1, 2.3, 3.3, 3.8, 4.4]},
+    "lev": {"harmful_passed": [15.3, 9.5, 11.4, 11.9, 9.8], "benign_blocked": [1.8, 2.3, 0.9, 0.2, 0.0]}
+  }
+}

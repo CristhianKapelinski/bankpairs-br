@@ -1,0 +1,14 @@
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.venv/
+build/
+dist/
+*.log
+# the paper's sources live in the paper's repository, never here
+paper/
+*.tex
+*.bib
+*.bbl
+*.sty
+*.bst
