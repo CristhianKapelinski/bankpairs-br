@@ -1,10 +1,10 @@
 # Data files
 
-All files are gzipped JSON Lines, one record per line, in UTF-8.
+The data files are gzipped JSON Lines, one record per line, in UTF-8, except `data/cost/runs.json`, a plain JSON file.
 
 ## `data/pairs.jsonl.gz`
 
-The 36,663 pairs that passed the form rules, one per line. The pair marked `excluded` was removed by a final check, which leaves the 36,662 assembled pairs of the paper.
+The 36,663 pairs that passed the form rules, one per line. The pair marked `excluded` was removed by a final check, which leaves the 36,662 assembled pairs of the paper. An assembled pair is valid when neither of its two messages has a quarantine reason in `data/jury/votes.jsonl.gz` and every guardrail scored both messages; 28,873 pairs are valid.
 
 | Field | Meaning |
 |---|---|
