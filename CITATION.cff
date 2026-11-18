@@ -5,7 +5,7 @@ authors:
   - name: "Anonymous Author(s)"
 preferred-citation:
   type: conference-paper
-  title: "BankPairs-BR: Paired Synthetic Messages for Testing Banking Guardrails in Portuguese"
+  title: "BankPairs-BR: Generating Paired Benign and Harmful Messages for Testing Guardrails"
   authors:
     - name: "Anonymous Author(s)"
   collection-title: "Submitted to AINA 2027"

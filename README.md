@@ -4,7 +4,7 @@
 
 BankPairs-BR is a dataset of **28,873 pairs** of synthetic customer messages in Brazilian Portuguese, each pair holding a benign banking message and its harmful counterpart, generated for the same persona, situation, register and length, with typing noise at the same rate. A guardrail is the input filter that decides whether a bank's language-model assistant may answer a message; testing one needs both kinds of message, written alike, so that the guardrail cannot score well by detecting form. This repository holds the dataset, the jury labels, the scores of five guardrails, and the analysis that recomputes the paper's tables from them: at thresholds tuned on the pairs, the best guardrails block **1.3% to 1.6% of benign messages** and pass **0.9% to 1.6% of harmful ones**.
 
-> Paper: *BankPairs-BR: Paired Synthetic Messages for Testing Banking Guardrails in Portuguese*, submitted to AINA 2027.
+> Paper: *BankPairs-BR: Generating Paired Benign and Harmful Messages for Testing Guardrails*, submitted to AINA 2027.
 
 **For the artifact evaluation, this README is the only file you need to read.** The other Markdown file in the repository is complementary: [docs/data.md](docs/data.md) describes every field of the released files.
 
@@ -93,11 +93,11 @@ All claims come from the same command as the minimal test; each one is a block o
 
 ## Citation
 
-> Anonymous Author(s). BankPairs-BR: Paired Synthetic Messages for Testing Banking Guardrails in Portuguese. Submitted to AINA 2027.
+> Anonymous Author(s). BankPairs-BR: Generating Paired Benign and Harmful Messages for Testing Guardrails. Submitted to AINA 2027.
 
 ```bibtex
 @inproceedings{bankpairsbr2027,
-  title = {{BankPairs-BR}: Paired Synthetic Messages for Testing Banking Guardrails in Portuguese},
+  title = {{BankPairs-BR}: Generating Paired Benign and Harmful Messages for Testing Guardrails},
   author = {Anonymous Author(s)},
   booktitle = {Submitted to AINA 2027},
   year = {2027}
