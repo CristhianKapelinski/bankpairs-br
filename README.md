@@ -2,11 +2,11 @@
 
 [![CI](https://github.com/CristhianKapelinski/bankpairs-br/actions/workflows/ci.yml/badge.svg)](https://github.com/CristhianKapelinski/bankpairs-br/actions/workflows/ci.yml)
 
-BankPairs-BR is a dataset of **28,873 pairs** of synthetic customer messages in Brazilian Portuguese, each pair holding a benign banking message and its harmful counterpart, generated for the same persona, situation, register and length, with typing noise at the same rate. A guardrail is the input filter that decides whether a bank's language-model assistant may answer a message; testing one needs both kinds of message, written alike, so that the guardrail cannot score well by detecting form. This repository holds the dataset, the jury labels, the scores of five guardrails, and the analysis that recomputes the paper's tables from them: at thresholds tuned on the pairs, the best guardrails block **1.3% to 1.6% of benign messages** and pass **0.9% to 1.6% of harmful ones**.
+BankPairs-BR is a dataset of **28,873 pairs** of synthetic customer messages in Brazilian Portuguese, each pair holding a benign banking message and its harmful counterpart, generated for the same persona, situation, register and target length, with typing noise at the same rate. A guardrail is the input filter that decides whether a bank's language-model assistant may answer a message; testing one needs both kinds of message, written alike, so that the guardrail cannot score well by detecting form. This repository holds the dataset, the generation prompts, the jury labels, the scores of five guardrails, and the analysis that recomputes the paper's tables from them: at thresholds tuned on the pairs, the best guardrails block **1.3% to 1.6% of benign messages** and pass **0.9% to 1.6% of harmful ones**.
 
 > Paper: *BankPairs-BR: Generating Paired Benign and Harmful Messages for Testing Guardrails*, submitted to AINA 2027.
 
-**For the artifact evaluation, this README is the only file you need to read.** The other Markdown file in the repository is complementary: [docs/data.md](docs/data.md) describes every field of the released files.
+**For the artifact evaluation, this README is the only file you need to read.** The other Markdown files in the repository are complementary: [docs/data.md](docs/data.md) describes every field of the released files, and [prompts/](prompts/) gives, verbatim and in Portuguese, the prompt templates of the five generation stages (personas, situations, first-person rewriting, benign messages and harmful counterparts), with placeholders in braces filled on each call.
 
 ## README structure
 
