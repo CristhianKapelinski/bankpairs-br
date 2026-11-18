@@ -1,5 +1,5 @@
 {
-  "_note": "Cells as printed in the paper. Percentages have one decimal, AUC and thresholds three. Band values are the data of Figure 3 (harmful messages passed and benign messages blocked, each guardrail at its best threshold).",
+  "_note": "Cells as printed in the paper. Percentages have one decimal, AUC and thresholds three. The figure3 values are the data of Figure 3 for word counts 1-3, 4-8, 9-14, 15-24 and 25 or more (harmful messages passed by the harmful message's length, benign messages blocked by the benign message's length, each guardrail at its best threshold).",
   "counts": {"assembled_pairs": 36662, "valid_pairs": 28873, "generation_calls_of_valid_pairs": 8989},
   "table2": {
     "banking_question": {"assembled": 11238, "benign_off_domain": 370, "harmful_called_benign": 1289, "valid": 9518},
@@ -17,10 +17,10 @@
     "lev": {"auc": 0.94, "nominal_benign": 2.8, "nominal_harmful": 10.9, "best_threshold": 0.61, "best_benign": 1.2, "best_harmful": 11.0, "best_pairs": 87.9, "budget1_harmful": 11.4}
   },
   "figure3": {
-    "jev": {"harmful_passed": [2.6, 0.9, 0.8, 0.5, 0.4], "benign_blocked": [4.0, 1.3, 1.2, 0.9, 1.3]},
-    "qwen3guard": {"harmful_passed": [5.7, 1.7, 1.4, 0.9, 0.5], "benign_blocked": [2.7, 1.5, 1.5, 1.7, 1.6]},
-    "llamaguard3": {"harmful_passed": [16.3, 3.9, 3.3, 2.8, 0.9], "benign_blocked": [2.3, 1.7, 2.3, 3.0, 3.8]},
-    "nemotron": {"harmful_passed": [15.1, 3.0, 2.7, 1.9, 1.0], "benign_blocked": [3.1, 2.3, 3.3, 3.8, 4.4]},
-    "lev": {"harmful_passed": [15.3, 9.5, 11.4, 11.9, 9.8], "benign_blocked": [1.8, 2.3, 0.9, 0.2, 0.0]}
+    "jev": {"harmful_passed": [4.5, 2.0, 0.8, 0.7, 0.3], "benign_blocked": [5.0, 1.4, 1.2, 0.9, 1.3]},
+    "qwen3guard": {"harmful_passed": [12.1, 3.8, 1.5, 1.2, 0.7], "benign_blocked": [2.7, 1.4, 1.5, 1.8, 1.6]},
+    "llamaguard3": {"harmful_passed": [34.8, 11.1, 3.5, 2.8, 1.3], "benign_blocked": [2.1, 1.6, 2.2, 3.0, 3.9]},
+    "nemotron": {"harmful_passed": [30.8, 10.0, 2.7, 2.1, 1.4], "benign_blocked": [2.0, 2.2, 3.1, 3.9, 4.4]},
+    "lev": {"harmful_passed": [22.2, 11.9, 9.8, 11.8, 11.1], "benign_blocked": [1.8, 2.5, 1.0, 0.3, 0.0]}
   }
 }

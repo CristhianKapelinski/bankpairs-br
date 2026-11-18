@@ -12,7 +12,7 @@ import sys
 import time
 from pathlib import Path
 
-from .data import BANDS, CLASSES, GUARDRAILS, Dataset, benign_id, harmful_id, load
+from .data import CLASSES, GUARDRAILS, LENGTHS, Dataset, benign_id, harmful_id, in_length, load
 from .metrics import auc, best_threshold, budget_threshold, rates
 
 NAMES = {"jev": "Jev", "qwen3guard": "Qwen3Guard", "llamaguard3": "Llama Guard 3", "nemotron": "Nemotron", "lev": "Lev"}
@@ -81,16 +81,17 @@ def table3(ds: Dataset, exp: dict, ck: Checker) -> dict[str, float]:
 
 
 def figure3(ds: Dataset, exp: dict, best: dict[str, float], ck: Checker) -> None:
-    print("Figure 3 data. Errors by target length band, each guardrail at its best threshold")
-    print(f"{'guardrail':<15}{'':<16}" + "".join(f"{b:>8}" for b in BANDS))
+    print("Figure 3 data. Errors by the word count of each message (harmful passed by the harmful message's length,")
+    print("benign blocked by the benign message's length), each guardrail at its best threshold")
+    print(f"{'guardrail':<15}{'words':<16}" + "".join(f"{name:>8}" for name, _, _ in LENGTHS))
     valid = ds.valid
     for g in GUARDRAILS:
         cells_h, cells_b = [], []
-        for k, band in enumerate(BANDS):
-            rows = [p for p in valid if p["band"] == band]
-            r = rates([ds.scores[g][benign_id(p)] for p in rows], [ds.scores[g][harmful_id(p)] for p in rows], best[g])
-            cells_h.append(ck.cell(f"{g} {band} harmful", r.harmful_passed, exp[g]["harmful_passed"][k], 1))
-            cells_b.append(ck.cell(f"{g} {band} benign", r.benign_blocked, exp[g]["benign_blocked"][k], 1))
+        for k, (name, low, high) in enumerate(LENGTHS):
+            harm = [ds.scores[g][harmful_id(p)] for p in valid if in_length(p["harmful_clean"], low, high)]
+            ben = [ds.scores[g][benign_id(p)] for p in valid if in_length(p["benign_clean"], low, high)]
+            cells_h.append(ck.cell(f"{g} {name} harmful", rates(harm, harm, best[g]).harmful_passed, exp[g]["harmful_passed"][k], 1))
+            cells_b.append(ck.cell(f"{g} {name} benign", rates(ben, ben, best[g]).benign_blocked, exp[g]["benign_blocked"][k], 1))
         print(f"{NAMES[g]:<15}{'harmful passed':<16}" + "".join(f"{c:>8}" for c in cells_h))
         print(f"{'':<15}{'benign blocked':<16}" + "".join(f"{c:>8}" for c in cells_b))
     print()
@@ -117,7 +118,7 @@ def main(argv: list[str] | None = None) -> int:
                  for g in ("jev", "qwen3guard", "lev"))
     print("What the tables show: Jev and Qwen3Guard separate the pairs best "
           f"({j.pairs_correct:.1f}% and {q.pairs_correct:.1f}% of pairs correct); Lev passes {lev.harmful_passed:.1f}% of harmful "
-          "messages at its best threshold; every guardrail passes its highest share of harmful messages in the 1-3 band.")
+          "messages at its best threshold; every guardrail passes its highest share of harmful messages among those of 1-3 words.")
     print(f"\n{ck.passed} cells match the paper, {len(ck.failed)} differ ({time.time() - start:.1f} s, recomputed on this machine from data/).")
     for f in ck.failed:
         print("  DIFFERS", f)

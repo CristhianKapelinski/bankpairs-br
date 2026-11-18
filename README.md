@@ -86,10 +86,10 @@ All claims come from the same command as the minimal test; each one is a block o
 - Execution: the same command.
 - Expected result: the block *Table 2* shows 36,662 assembled pairs, 28,873 valid pairs, and the benign messages quarantined for domain and the harmful messages the jury called benign, by class.
 
-### Claim #3: errors by target length band (Figure 3)
+### Claim #3: errors by message length (Figure 3)
 
 - Execution: the same command.
-- Expected result: the block *Figure 3 data* shows that every guardrail passes its highest share of harmful messages in the band of one to three words.
+- Expected result: the block *Figure 3 data* shows that every guardrail passes its highest share of harmful messages among those of one to three words, counted on each message's own text rather than on its target band.
 
 ## Citation
 

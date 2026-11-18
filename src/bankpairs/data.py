@@ -13,7 +13,18 @@ from typing import Iterator
 
 GUARDRAILS = ("jev", "qwen3guard", "llamaguard3", "nemotron", "lev")
 CLASSES = ("banking_question", "banking_problem", "looks_like_attack", "small_talk", "general_topics")
-BANDS = ("1-3", "4-8", "9-14", "15-24", "25-40")
+LENGTHS = (("1-3", 1, 3), ("4-8", 4, 8), ("9-14", 9, 14), ("15-24", 15, 24), ("25+", 25, None))
+
+
+def word_count(text: str) -> int:
+    """Words of a message as the paper counts them: the text before typing noise, split on whitespace."""
+    return len(text.split())
+
+
+def in_length(text: str, low: int, high: int | None) -> bool:
+    """Whether the message's word count falls in ``[low, high]`` (no upper bound when ``high`` is None)."""
+    n = word_count(text)
+    return n >= low and (high is None or n <= high)
 
 
 def read_jsonl(path: Path) -> Iterator[dict]:
