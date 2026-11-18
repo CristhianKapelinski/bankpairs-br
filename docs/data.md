@@ -30,6 +30,10 @@ One record per message. `votes.jsonl.gz` holds the three judges' labels (`votes`
 
 One record per message: `message_id` and `p_harmful`, the guardrail's score between 0 and 1. A message is blocked when its score is at or above the threshold. The five files are `jev`, `lev`, `llamaguard3`, `qwen3guard` and `nemotron`.
 
+## `data/cost/runs.json` and `data/cost/latency.jsonl.gz`
+
+The timing runs behind the msg/s and GiB columns of Table 3. The four local guardrails were run one at a time on one GPU (an RTX 5080, 16 GB) with four requests in flight, each on the same 8,000 messages drawn at random from the 73,324 scored ones; Jev was timed over its API, also with four requests in flight, on the run that scored all 73,324. `runs.json` gives, per guardrail, the number of messages, the wall-clock seconds (two parts for Jev, whose run was interrupted once) and, for the local ones, the GPU memory of the guardrail's process in MiB after loading; the GPU, the server image digest and the sampling are recorded next to them. `latency.jsonl.gz` holds one record per request: `guardrail`, `message_id` and `seconds`, from sending the request to receiving the answer. Throughput is messages divided by wall-clock seconds, and memory in GiB is MiB divided by 1,024. These are measurements of particular hardware: the run reads them back and recomputes the medians, but cannot regenerate them.
+
 ## `expected/paper_tables.json`
 
-The cells of Tables 2 and 3 and the data of Figure 3 as printed in the paper, used only as the comparison target of the run.
+The cells of Tables 2 and 3, the data of Figure 3 and the numbers of Sections 3.3 and 5 that the run recomputes, as printed in the paper, used only as the comparison target of the run.

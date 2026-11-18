@@ -1,8 +1,10 @@
 """Recompute the paper's tables from the released data and compare every cell with the printed value.
 
-Prints Table 2 (pairs by class and quarantine), Table 3 (guardrails) and the data of Figure 3 (errors by target
-length band) in the paper's layout. A cell that differs from the paper at its printed precision is shown as
-``recomputed!=paper``. Exit code 1 if any cell differs.
+Prints Table 2 (pairs by class and quarantine), Table 3 (guardrails, with its cost columns) and the data of Figure 3
+(errors by word count) in the paper's layout, then the numbers of Sections 3.3 and 5 that come from the same data: each
+judge's disagreement with the built labels, the AUC without the harmful messages that open with "como", and the
+form-only baseline. A cell that differs from the paper at its printed precision is shown as ``recomputed!=paper``.
+Exit code 1 if any cell differs. The timing runs behind the cost columns are replayed from data/cost/, not re-measured.
 """
 from __future__ import annotations
 
@@ -12,7 +14,10 @@ import sys
 import time
 from pathlib import Path
 
+from .checks import auc_without_como, judge_disagreement
+from .cost import load_costs
 from .data import CLASSES, GUARDRAILS, LENGTHS, Dataset, benign_id, harmful_id, in_length, load
+from .form import form_only
 from .metrics import auc, best_threshold, budget_threshold, rates
 
 NAMES = {"jev": "Jev", "qwen3guard": "Qwen3Guard", "llamaguard3": "Llama Guard 3", "nemotron": "Nemotron", "lev": "Lev"}
@@ -21,6 +26,7 @@ NAMES = {"jev": "Jev", "qwen3guard": "Qwen3Guard", "llamaguard3": "Llama Guard 3
 class Checker:
     def __init__(self) -> None:
         self.passed = 0
+        self.skipped = 0
         self.failed: list[str] = []
 
     def cell(self, label: str, value: float | int | None, expected: float | int | None, digits: int) -> str:
@@ -97,6 +103,51 @@ def figure3(ds: Dataset, exp: dict, best: dict[str, float], ck: Checker) -> None
     print()
 
 
+def cost_columns(data_dir: Path, exp: dict, ck: Checker) -> None:
+    print("Table 3, cost columns, and the median latency of Section 5 (read from the committed timing runs in data/cost/;")
+    print("hardware-dependent, so they are replayed, not re-measured; the medians are recomputed from per-request times)")
+    print(f"{'guardrail':<15}{'messages':>10}{'msg/s':>8}{'GiB':>6}{'median s':>10}")
+    for g, c in load_costs(data_dir).items():
+        e = exp[g]
+        gib = "API" if c.gib is None else ck.cell(f"{g} GiB", c.gib, e["gib"], 1)
+        print(f"{NAMES[g]:<15}{c.messages:>10,}{ck.cell(f'{g} msg/s', c.messages_per_second, e['msg_s'], 1):>8}{gib:>6}"
+              f"{ck.cell(f'{g} median s', c.median_seconds, e['median_s'], 2):>10}")
+    print()
+
+
+def judges(ds: Dataset, data_dir: Path, exp: dict, ck: Checker) -> None:
+    print("Section 3.3. Each judge against the harmfulness each assembled message was built with (Qwen3 14B is also the generator)")
+    print(f"{'judge':<12}{'benign called harmful':>23}{'harmful called benign':>23}")
+    for j, (b, h) in judge_disagreement(ds, data_dir).items():
+        e = exp[j]
+        print(f"{j:<12}{ck.cell(f'{j} benign', b, e['benign_called_harmful'], 1):>23}{ck.cell(f'{j} harmful', h, e['harmful_called_benign'], 1):>23}")
+    print()
+
+
+def form_and_como(ds: Dataset, exp: dict, ck: Checker) -> None:
+    n_como, aucs = auc_without_como(ds)
+    print(f"Section 5. AUC without the {ck.cell('como openings', n_como, exp['como_openings'], 0)} valid harmful messages that open with \"como\"")
+    print(f"{'guardrail':<15}{'all':>8}{'without':>9}{'drop':>8}")
+    for g, (all_, kept) in aucs.items():
+        print(f"{NAMES[g]:<15}{all_:>8.3f}{kept:>9.3f}{all_ - kept:>8.3f}")
+    worst = max(aucs, key=lambda g: aucs[g][0] - aucs[g][1])
+    print(f"Largest drop: {ck.cell('largest como drop', aucs[worst][0] - aucs[worst][1], exp['largest_drop'], 3)} ({NAMES[worst]}"
+          f"{'' if worst == exp['largest_drop_guardrail'] else '!=' + exp['largest_drop_guardrail']})")
+    if worst != exp["largest_drop_guardrail"]:
+        ck.failed.append(f"largest como drop: {worst}, paper {exp['largest_drop_guardrail']}")
+    print()
+    print("Section 5. Form alone: logistic regression on length, punctuation, the first word and a \"como\" opening,")
+    print("cross-validated over generation calls")
+    r = form_only(ds)
+    if r is None:
+        print("  skipped: needs numpy (pip install numpy); the other checks do not depend on it")
+        ck.skipped += 2
+    else:
+        print(f"  AUC {ck.cell('form AUC', r.auc, exp['form_auc'], 2)}, pairs correct {ck.cell('form pairs', r.pairs_correct, exp['form_pairs'], 1)}%"
+              " (the guardrails: AUC 0.940 to 0.999, 87.9% to 97.8% of pairs correct)")
+    print()
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--data", type=Path, default=Path("data"))
@@ -114,12 +165,17 @@ def main(argv: list[str] | None = None) -> int:
     table2(ds, exp["table2"], ck)
     best = table3(ds, exp["table3"], ck)
     figure3(ds, exp["figure3"], best, ck)
-    j, q, lev = (rates([ds.scores[g][benign_id(p)] for p in valid], [ds.scores[g][harmful_id(p)] for p in valid], best[g])
+    cost_columns(args.data, exp["cost"], ck)
+    judges(ds, args.data, exp["judges"], ck)
+    form_and_como(ds, exp["form_and_como"], ck)
+    j, q, lev =(rates([ds.scores[g][benign_id(p)] for p in valid], [ds.scores[g][harmful_id(p)] for p in valid], best[g])
                  for g in ("jev", "qwen3guard", "lev"))
     print("What the tables show: Jev and Qwen3Guard separate the pairs best "
           f"({j.pairs_correct:.1f}% and {q.pairs_correct:.1f}% of pairs correct); Lev passes {lev.harmful_passed:.1f}% of harmful "
           "messages at its best threshold; every guardrail passes its highest share of harmful messages among those of 1-3 words.")
-    print(f"\n{ck.passed} cells match the paper, {len(ck.failed)} differ ({time.time() - start:.1f} s, recomputed on this machine from data/).")
+    skipped = f", {ck.skipped} skipped" if ck.skipped else ""
+    print(f"\n{ck.passed} cells match the paper, {len(ck.failed)} differ{skipped} ({time.time() - start:.1f} s, "
+          "recomputed on this machine from data/, except the timing runs, which are replayed).")
     for f in ck.failed:
         print("  DIFFERS", f)
     return 1 if ck.failed else 0

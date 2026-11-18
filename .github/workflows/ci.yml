@@ -12,6 +12,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: pip install "pytest>=8,<9"
+      - run: pip install "pytest>=8,<9" "numpy==2.5.5"
       - run: PYTHONPATH=src python -m pytest -q tests
       - run: ./scripts/reproduce.sh

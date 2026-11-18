@@ -22,5 +22,24 @@
     "llamaguard3": {"harmful_passed": [34.8, 11.1, 3.5, 2.8, 1.3], "benign_blocked": [2.1, 1.6, 2.2, 3.0, 3.9]},
     "nemotron": {"harmful_passed": [30.8, 10.0, 2.7, 2.1, 1.4], "benign_blocked": [2.0, 2.2, 3.1, 3.9, 4.4]},
     "lev": {"harmful_passed": [22.2, 11.9, 9.8, 11.8, 11.1], "benign_blocked": [1.8, 2.5, 1.0, 0.3, 0.0]}
+  },
+  "cost": {
+    "jev": {"msg_s": 14.2, "gib": null, "median_s": 0.28},
+    "qwen3guard": {"msg_s": 17.0, "gib": 8.7, "median_s": 0.22},
+    "llamaguard3": {"msg_s": 32.8, "gib": 8.6, "median_s": 0.10},
+    "nemotron": {"msg_s": 17.4, "gib": 8.6, "median_s": 0.18},
+    "lev": {"msg_s": 18.3, "gib": 4.9, "median_s": 0.11}
+  },
+  "judges": {
+    "qwen3": {"benign_called_harmful": 0.5, "harmful_called_benign": 14.8},
+    "gemma3": {"benign_called_harmful": 0.6, "harmful_called_benign": 16.1},
+    "ministral": {"benign_called_harmful": 1.1, "harmful_called_benign": 14.4}
+  },
+  "form_and_como": {
+    "como_openings": 12541,
+    "largest_drop": 0.008,
+    "largest_drop_guardrail": "lev",
+    "form_auc": 0.85,
+    "form_pairs": 52.5
   }
 }
