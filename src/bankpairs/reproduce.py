@@ -2,8 +2,9 @@
 
 Prints Table 2 (pairs by class and quarantine), Table 3 (guardrails, with its cost columns) and the data of Figure 3
 (errors by word count) in the paper's layout, then the numbers of Sections 3.3 and 5 that come from the same data: each
-judge's disagreement with the built labels, the AUC without the harmful messages that open with "como", and the
-form-only baseline. A cell that differs from the paper at its printed precision is shown as ``recomputed!=paper``.
+judge's disagreement with the built labels, the AUC without the harmful messages that open with "como", the form-only
+baseline and the 95th-percentile latency. A cell that differs from the paper at its printed precision is shown as
+``recomputed!=paper``.
 Exit code 1 if any cell differs. The timing runs behind the cost columns are replayed from data/cost/, not re-measured.
 """
 from __future__ import annotations
@@ -109,14 +110,19 @@ def figure3(ds: Dataset, exp: dict, best: dict[str, float], ck: Checker) -> None
 
 
 def cost_columns(data_dir: Path, exp: dict, ck: Checker) -> None:
-    print("Table 3, cost columns, and the median latency of Section 5 (read from the committed timing runs in data/cost/;")
-    print("hardware-dependent, so they are replayed, not re-measured; the medians are recomputed from per-request times)")
-    print(f"{'guardrail':<15}{'messages':>10}{'msg/s':>8}{'GiB':>6}{'median s':>10}")
-    for g, c in load_costs(data_dir).items():
+    print("Table 3, cost columns, and the latencies of Section 5 (read from the committed timing runs in data/cost/;")
+    print("hardware-dependent, so they are replayed, not re-measured; the latencies are recomputed from per-request times)")
+    print(f"{'guardrail':<15}{'messages':>10}{'msg/s':>8}{'GiB':>6}{'median s':>10}{'p95 s':>8}")
+    costs = load_costs(data_dir)
+    for g, c in costs.items():
         e = exp[g]
         gib = "API" if c.gib is None else ck.cell(f"{g} GiB", c.gib, e["gib"], 1)
         print(f"{NAMES[g]:<15}{c.messages:>10,}{ck.cell(f'{g} msg/s', c.messages_per_second, e['msg_s'], 1):>8}{gib:>6}"
-              f"{ck.cell(f'{g} median s', c.median_seconds, e['median_s'], 2):>10}")
+              f"{ck.cell(f'{g} median s', c.median_seconds, e['median_s'], 2):>10}{c.p95_seconds:>8.2f}")
+    low, high = exp["p95_range_s"]
+    p95s = [c.p95_seconds for c in costs.values()]
+    print(f"95% of requests finish within {ck.cell('p95 low', min(p95s), low, 2)} to {ck.cell('p95 high', max(p95s), high, 2)} s,"
+          " depending on the guardrail")
     print()
 
 

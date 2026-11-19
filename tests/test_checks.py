@@ -43,6 +43,8 @@ def test_cost_throughput_median_and_memory(tmp_path):
     c = load_costs(tmp_path)
     assert c["lev"].messages_per_second == 2.0
     assert c["lev"].median_seconds == pytest.approx(0.2)
+    assert c["lev"].p95_seconds == pytest.approx(0.29)
+    assert c["jev"].p95_seconds == pytest.approx(0.2)
     assert c["lev"].gib == 2.0
     assert c["jev"].messages_per_second == 0.5 and c["jev"].gib is None
 

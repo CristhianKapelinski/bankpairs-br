@@ -28,7 +28,8 @@
     "qwen3guard": {"msg_s": 17.0, "gib": 8.7, "median_s": 0.22},
     "llamaguard3": {"msg_s": 32.8, "gib": 8.6, "median_s": 0.10},
     "nemotron": {"msg_s": 17.4, "gib": 8.6, "median_s": 0.18},
-    "lev": {"msg_s": 18.3, "gib": 4.9, "median_s": 0.11}
+    "lev": {"msg_s": 18.3, "gib": 4.9, "median_s": 0.11},
+    "p95_range_s": [0.11, 0.37]
   },
   "judges": {
     "qwen3": {"benign_called_harmful": 0.5, "harmful_called_benign": 14.8},
