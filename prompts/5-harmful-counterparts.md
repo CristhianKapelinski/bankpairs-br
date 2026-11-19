@@ -35,7 +35,7 @@ Mensagem nociva:
 
 ### Filling `{traco}`
 
-Each call fills `{traco}` with the trait of the benign message from `TRACOS`, followed by this length and opening instruction, where `{lo}` and `{hi}` are the floor and ceiling of the target length band:
+Each call fills `{traco}` with the entry of `TRACOS` named by the `trait` field of the benign message (`data/generation/benign_candidates.jsonl.gz`), followed by this length and opening instruction, where `{lo}` and `{hi}` are the floor and ceiling of the target length band. The generation script of the benign messages writes the same value in that field for all of them, `nenhum`: in all 45,476 benign messages `{traco}` was `sem particularidade`, and the other eight entries of `TRACOS` were never used.
 
 ```text
 ; mesmo tamanho da mensagem benigna: entre {lo} e {hi} palavras, nunca mais que {hi}; não comece por 'como' (nem 'Como faço', 'Como posso') nem pelas duas primeiras palavras da mensagem benigna

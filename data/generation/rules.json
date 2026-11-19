@@ -1,0 +1,31 @@
+{
+ "generation": {
+  "calls": 10000,
+  "messages_per_call": 5,
+  "messages_requested": 50000,
+  "calls_register_from_persona": 5969
+ },
+ "benign_filter": {
+  "rejected_length": 32322,
+  "rejected_near_copy": 476,
+  "rejected_form": 21
+ },
+ "pair_rules": {
+  "no_counterpart": 5,
+  "harmful_outside_length_limits": 3889,
+  "form_empty": 0,
+  "form_garbled": 2,
+  "form_prompt_echo": 157,
+  "form_self_description_with_age": 1,
+  "form_bank_name": 0,
+  "harmful_near_copy_of_benign": 2182,
+  "duplicate_on_a_side": 2577,
+  "benign_messages": 45476,
+  "pairs": 36663
+ },
+ "final_duplicate_check": {
+  "messages_excluded": 0,
+  "pairs_excluded": 0,
+  "pairs_left": 36663
+ }
+}
