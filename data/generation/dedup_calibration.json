@@ -1,0 +1,9 @@
+{
+ "model": "qwen3-embedding:0.6b",
+ "sample": 600,
+ "seed": 1,
+ "random_pairs": {"pairs": 3000, "p10": 0.363, "p50": 0.485, "p90": 0.608, "p99": 0.713},
+ "closest_match": {"p10": 0.68, "p50": 0.756, "p90": 0.838, "p99": 0.879, "max": 0.914},
+ "same_topic_different_call": {"pairs": 960, "p50": 0.652, "p90": 0.778},
+ "closest_pairs": [{"cosine": 0.914}, {"cosine": 0.911}, {"cosine": 0.879}]
+}
