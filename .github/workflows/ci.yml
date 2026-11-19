@@ -17,3 +17,4 @@ jobs:
       - run: ./scripts/reproduce.sh
       - run: python pipeline/1-topics-personas-situations/aggregate_complaints.py data/platform --triples data/generation/complaint_triples.jsonl.gz
       - run: python pipeline/2-messages/check_draws.py
+      - run: python pipeline/4-guardrails/draw_cost_sample.py --check data/cost/sample_ids.txt
