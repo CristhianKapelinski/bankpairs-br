@@ -15,3 +15,5 @@ jobs:
       - run: pip install "pytest>=8,<9" "numpy==2.5.5"
       - run: PYTHONPATH=src python -m pytest -q tests
       - run: ./scripts/reproduce.sh
+      - run: python pipeline/1-topics-personas-situations/aggregate_complaints.py data/platform --triples data/generation/complaint_triples.jsonl.gz
+      - run: python pipeline/2-messages/check_draws.py

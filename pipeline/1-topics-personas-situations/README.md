@@ -6,14 +6,14 @@ The scripts are the ones that produced those files, with comments, messages and 
 
 ## Requirements
 
-Python 3.10 or later with `numpy` (only `dedup_embeddings.py` uses it) and `curl` (only `aggregate_complaints.py`). An [Ollama](https://ollama.com) server with the models `qwen3:14b` (generation, rewriting and review) and `qwen3-embedding:0.6b` (deduplication). Network access only for the complaint download. The scripts that call Ollama take its address as an argument, e.g. `http://127.0.0.1:11434`; the environment variable `PARALLEL` sets the number of requests in flight (4 by default).
+Python 3.10 or later with `numpy` (only `dedup_embeddings.py` uses it) and `curl` (only `aggregate_complaints.py`, to download a monthly file missing from its directory). An [Ollama](https://ollama.com) server with the models `qwen3:14b` (generation, rewriting and review) and `qwen3-embedding:0.6b` (deduplication and `calibrate_dedup.py`). The three monthly files of the complaint platform are in [data/platform/](../../data/platform/), so no network access is needed for them. The scripts that call Ollama take its address as an argument, e.g. `http://127.0.0.1:11434`; the environment variable `PARALLEL` sets the number of requests in flight (4 by default).
 
 ## Order of execution
 
 ```bash
 H=http://127.0.0.1:11434
-# 1. complaint counts (downloads about 1 GB into work/)
-python aggregate_complaints.py work complaints.json
+# 1. complaint counts from the three monthly files in data/platform/ (about 5 s; a missing file is downloaded)
+python aggregate_complaints.py ../../data/platform complaints.json --triples ../../data/generation/complaint_triples.jsonl.gz
 # 2. topics
 python build_topics.py complaints.json topics.jsonl
 # 3. personas: ten per seed plus three per expansion round, three rounds per seed
@@ -37,10 +37,11 @@ OLLAMA_HOST=$H sh prepare_situations.sh .
 
 | Script | Reads | Writes |
 |---|---|---|
-| `aggregate_complaints.py` | the monthly files of the complaint platform's open data (July to September 2026) | counts of subjects, groups, problems, triples and demographics (`complaints.json`); no complaint text |
+| `aggregate_complaints.py` | the three monthly files of the complaint platform's open data (July to September 2026) in `data/platform/`, checked against the SHA-256 of the published files | counts of subjects, groups, problems, triples and demographics (`complaints.json`, byte for byte `data/platform/aggregate.json`); no complaint text. With `--triples`, it also compares each triple with `data/generation/complaint_triples.jsonl.gz` |
 | `build_topics.py` | `complaints.json`; the BANKING77 and MINDS-14 intent lists and the two topic lists are in the script | `topics.jsonl`, one line per topic with its class and its number of calls |
 | `generate_personas.py` | nothing (seeds are in the script) | `personas-raw.jsonl` |
 | `dedup_embeddings.py` | a JSON Lines file and the name of the field to compare | the kept items, and `<output>.dup.jsonl` with the dropped ones |
+| `calibrate_dedup.py` | the situations as first written (`situations-all.jsonl` of step 4) | the cosine percentiles behind the threshold of 0.88 (see below) |
 | `filter_personas.py` | deduplicated personas and `data/generation/personas_removed.txt` (ids, one per line) | the final personas |
 | `generate_situations.py` | `topics.jsonl` | five situations per call and topic |
 | `rewrite_situations.py` | the deduplicated situations | the same records with `situacao` rewritten in the first person; the text before the rewrite is kept in `situacao_original` and `reescrita` says whether the rewrite was accepted |
@@ -54,6 +55,10 @@ The number of generation calls of a topic is its weight. Each of the 370 complai
 ## Which prompt wrote which situations
 
 The banking situations (classes banking question, banking problem and looks like an attack; 5,457 of the 6,107) come from the first prompt, in `generate_situations.py`, and were then rewritten in the first person by `rewrite_situations.py`. The small-talk and general-topic situations (650) come from the second prompt, in `generate_situations_nonbanking.py`, which asks for the first person from the start; those were reviewed for domain and kept only if the reviewer did not call them banking or harmful. Both prompts are in [prompts/2-situations.md](../../prompts/2-situations.md) and the rewrite prompt in [prompts/3-situations-first-person.md](../../prompts/3-situations-first-person.md). The first run also wrote situations for small talk and general topics; they were not used.
+
+## The deduplication threshold
+
+The threshold of 0.88 for the situations was set with `calibrate_dedup.py` on 600 situations as the first prompt wrote them, before any deduplication, drawn with `random.Random(1)`. In that sample, 3,000 random pairs have a median cosine of 0.485 (99th percentile 0.713), the closest match of each situation has a median cosine of 0.756 and a 99th percentile of 0.879, and the threshold is that percentile, rounded; the three closest pairs had cosines of 0.914, 0.911 and 0.879. These numbers are in [data/generation/dedup_calibration.json](../../data/generation/dedup_calibration.json). The situations as first written are not published (see the next section), so the sample itself cannot be drawn again from this repository. The same threshold is used in both deduplications, before and after the rewrite.
 
 ## From these files to data/generation
 

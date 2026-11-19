@@ -22,6 +22,11 @@ MulTypo 0.1.1 (`pip install multypo==0.1.1`, which also installs `stanza` and wi
 | `build_pairs.py` | messages, counterparts | pairs, labelling input, count per rule |
 | `check_rules.py`, `exclude_by_rules.py` | pairs | marks, list of excluded pairs |
 | `collect_counts.py` | messages with markers, count per rule, excluded list, personas, situations | `rules.json` |
+| `check_draws.py` | personas, situations, `data/platform/aggregate.json`, `data/pairs.jsonl.gz` | the check of the draws below (printed) |
+
+## Checking the draws
+
+`python check_draws.py` (under a second, standard library only) replays the draw of the 10,000 calls and prints four things. First, the shares the persona draw is weighted toward, next to the demography of the 542,873 complaints in [data/platform/](../../data/platform/): the region shares are the platform's (Southeast 49.5%, Northeast 19.5%, South 15.0%, Center-West 10.1%, North 5.9%), and the age shares are keyed by the decade of the persona's age, each decade taking the share of the platform's age band it overlaps most, plus 0.5% for personas aged 80 or more. Second, the shares of the calls: by class 30.1% banking question, 33.2% banking problem, 15.6% looks like an attack, 10.9% small talk and 10.2% general topics; the register is the persona's usual one in 59.7% of the calls; band, channel, message type and noise rate follow the shares in `generate_benign.py`. Third, the region and age mix of the personas as written, which are spread over regions and ages (25.6 and 18.4 points of total variation from the platform's mix), and of the calls' draws (1.9 and 4.8 points). The weight of a persona multiplies a region ratio by an age ratio, and the platform's age bands (21 to 30, 31 to 40, ...) do not coincide with the decades, so the calls follow the platform's region mix more closely than its age mix; the largest age gaps are about two points, in the bands 21 to 30, 31 to 40 and 41 to 50. Fourth, the replay against `data/pairs.jsonl.gz`, call by call: class, persona, situation, register, band, channel, message type and noise rate agree in all 9,505 calls that kept an assembled pair. Any difference there makes the exit status 1.
 
 ## Seeds
 

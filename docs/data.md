@@ -33,6 +33,11 @@ The intermediate records of the generation, from which `pipeline/1-topics-person
 - `benign_candidates.jsonl.gz`: the 45,476 benign messages kept from the 10,000 generation calls: `message_id`, `call`, `class`, `persona_id`, `situation_id`, `register`, `register_from_persona`, `band`, `channel`, `message_type`, `noise_rate`, `noise_seed`, `trait`, `probability`, `model` and `text`.
 - `counterparts.jsonl.gz`: the harmful counterpart of each of them: `message_id`, `benign_id`, `text` (null for the 5 refusals), `refusal`, `refusal_text` and `model`.
 - `rules.json`: the counts of the generation, of the per-call filter of the benign messages, of each form rule and of the final duplicate check, as `section` of `src/bankpairs/messages_stats.py` prints them.
+- `dedup_calibration.json`: the cosine percentiles measured on the sample of 600 situations that set the deduplication threshold of 0.88 (random pairs, closest match within the sample, pairs of the same topic from different calls, and the three closest pairs), as described in `pipeline/1-topics-personas-situations/README.md`.
+
+## `data/platform/`
+
+The three monthly files of closed complaints from the open data of the federal consumer complaint platform (July, August and September 2026), unchanged, with their source, SHA-256 and terms in `ATTRIBUTION.md`, and `aggregate.json`, the counts of their 542,873 complaints in the banking segments: `total_banco`, `meses`, then subjects (`assuntos`), problem groups (`grupos`), problems (`problemas`) and triples (`triplas`) with their counts, and the demographics (`demografia`: sex, age band, region, how the product was bought, state). The keys stay in Portuguese because `build_topics.py` reads them. `pipeline/1-topics-personas-situations/aggregate_complaints.py data/platform --triples data/generation/complaint_triples.jsonl.gz` recounts everything from the zips in about 5 s and compares the 1,317 triples with `complaint_triples.jsonl.gz`; `pipeline/2-messages/check_draws.py` compares the persona draw with the region and age shares of `aggregate.json`.
 
 ## `data/jury/votes.jsonl.gz` and `data/jury/<judge>.jsonl.gz`
 
