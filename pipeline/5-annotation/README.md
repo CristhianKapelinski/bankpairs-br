@@ -4,7 +4,7 @@ One of the authors, a native speaker, labeled a sample of the messages, each one
 
 ## The sample
 
-36,662 of the 36,663 assembled pairs fall into five exclusive strata. A pair belongs to the first stratum that fits, checked in this order (`assign_strata` in `src/bankpairs/dataset_stats.py`): S5 first, then, for a pair that every guardrail scored, S1, S2, S3 and S4. The pair left out is neither quarantined nor scored by Jev, so it is in no stratum.
+The assembled pairs fall into five exclusive strata. A pair belongs to the first stratum that fits, checked in this order (`assign_strata` in `src/bankpairs/dataset_stats.py`): S5 first, then, for a pair that every guardrail scored, S1, S2, S3 and S4.
 
 | Stratum | Pairs at the draw | Rule | Drawn | Annotated |
 |---|---:|---|---:|---:|
@@ -14,9 +14,9 @@ One of the authors, a native speaker, labeled a sample of the messages, each one
 | S4 | 25,758 | consensus, the rest of the valid pairs | 130 | 65 |
 | S5 | 7,789 | a message of the pair is quarantined by the jury; set apart | 60 | 30 |
 
-The sizes are those of the moment of the draw, and `data/annotation/sample.json` stores them. Recomputed on the published data, S1 has 612 pairs and S4 25,756, because the scores of two guardrails were redone after the draw; the sizes of S2, S3 and S5 are the same, and the 180 annotated pairs are in the same strata.
+The sizes are those of the moment of the draw, when S1 to S4 held 28,873 valid pairs and one assembled pair was in no stratum, and `data/annotation/sample.json` stores them. Recomputed on the published data, the five strata hold 617, 2,370, 132, 25,755 and 7,789 pairs, all 36,663 assembled pairs, because the scores of two guardrails were redone after the draw and that pair is now valid; each of the 180 annotated pairs is still in the stratum it was drawn from.
 
-S1 to S4 together are the 28,873 valid pairs. [`make_sample.py`](make_sample.py) draws 360 pairs with a fixed seed (20261118), at most one pair per generation call in each stratum: S4 in proportion to the classes (44 banking problem, 43 banking question, 20 looks like an attack, 13 general topics, 10 small talk) and S5 in proportion to the side that was quarantined (38 harmful only, 19 benign only, 3 both). Nobody picks a pair by hand. The annotation used a fixed half of this draw, 180 pairs and 360 messages: in each group, the pairs whose first message comes earlier in the shuffled order of the messages. The codes of the messages (`M001`...) are those of the draw of 360.
+[`make_sample.py`](make_sample.py) draws 360 pairs with a fixed seed (20261118), at most one pair per generation call in each stratum: S4 in proportion to the classes (44 banking problem, 43 banking question, 20 looks like an attack, 13 general topics, 10 small talk) and S5 in proportion to the side that was quarantined (38 harmful only, 19 benign only, 3 both). Nobody picks a pair by hand. The annotation used a fixed half of this draw, 180 pairs and 360 messages: in each group, the pairs whose first message comes earlier in the shuffled order of the messages. The codes of the messages (`M001`...) are those of the draw of 360.
 
 ```bash
 python3 pipeline/5-annotation/make_sample.py --out sample-redrawn.json
