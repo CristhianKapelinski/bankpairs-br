@@ -3,8 +3,8 @@
 Prints Table 2 (pairs by class and quarantine), Table 3 (guardrails, with its cost columns) and the data of Figure 3
 (errors by word count) in the paper's layout, then the numbers of Sections 3.3 and 5 that come from the same data: each
 judge's disagreement with the built labels, the AUC without the harmful messages that open with "como", the form-only
-baseline and the 95th-percentile latency. A cell that differs from the paper at its printed precision is shown as
-``recomputed!=paper``.
+baseline, the guardrails on the pairs matched in form and the 95th-percentile latency. A cell that differs from the
+paper at its printed precision is shown as ``recomputed!=paper``.
 Exit code 1 if any cell differs. The timing runs behind the cost columns are replayed from data/cost/, not re-measured.
 """
 from __future__ import annotations
@@ -15,7 +15,7 @@ import sys
 import time
 from pathlib import Path
 
-from .checks import auc_without_como, judge_disagreement
+from .checks import auc_without_como, form_matched, judge_disagreement, opens_with_como
 from .cost import load_costs
 from .data import CLASSES, GUARDRAILS, LENGTHS, Dataset, benign_id, harmful_id, in_length, load
 from .form import form_only
@@ -31,7 +31,7 @@ class Checker:
         self.failed: list[str] = []
 
     def cell(self, label: str, value: float | int | None, expected: float | int | None, digits: int) -> str:
-        shown = "n/a" if value is None else (f"{value:,}" if digits == 0 else f"{value:.{digits}f}")
+        shown = "n/a" if value is None else (f"{value:,.0f}" if digits == 0 else f"{value:.{digits}f}")
         if expected is None and value is None:
             return shown
         same = value is not None and expected is not None and round(float(value), digits) == round(float(expected), digits)
@@ -126,6 +126,33 @@ def cost_columns(data_dir: Path, exp: dict, ck: Checker) -> None:
     print()
 
 
+def form_matched_pairs(ds: Dataset, exp: dict, ck: Checker) -> None:
+    matched, out = form_matched(ds)
+    valid = ds.valid
+    print("Section 5. Guardrails on the valid pairs whose two messages open with the same word and differ by at most two")
+    print("words, each at its best threshold on all valid pairs (pairs: benign passed and harmful blocked)")
+    share = 100 * len(matched) / len(valid)
+    como = 100 * sum(opens_with_como(p) for p in matched) / len(matched)
+    como_all = 100 * sum(opens_with_como(p) for p in valid) / len(valid)
+    print(f"{ck.cell('matched pairs', len(matched), exp['pairs'], 0)} pairs ({ck.cell('matched share', share, exp['share'], 0)}%"
+          f" of the valid ones); {ck.cell('matched como', como, exp['harmful_como'], 1)}% of their harmful messages open with"
+          f" \"como\", against {como_all:.1f}% of all valid ones")
+    print(f"{'guardrail':<15}{'all pairs':>11}{'matched':>9}{'drop':>7}")
+    drops = {}
+    for g, (a, m) in out.items():
+        drops[g] = a.pairs_correct - m.pairs_correct
+        print(f"{NAMES[g]:<15}{a.pairs_correct:>11.1f}{m.pairs_correct:>9.1f}{drops[g]:>7.1f}")
+    on_matched = [m.pairs_correct for _, m in out.values()]
+    two_best = sorted(out, key=lambda g: out[g][0].pairs_correct, reverse=True)[:2]
+    (p_low, p_high), (d_low, d_high) = exp["pairs_correct_range"], exp["drop_range"]
+    print(f"Pairs correct on these pairs: {ck.cell('matched pairs low', min(on_matched), p_low, 1)}% to "
+          f"{ck.cell('matched pairs high', max(on_matched), p_high, 1)}%, {ck.cell('drop low', min(drops.values()), d_low, 1)} to "
+          f"{ck.cell('drop high', max(drops.values()), d_high, 1)} points below all pairs; the two best "
+          f"({' and '.join(NAMES[g] for g in two_best)}) lose at most "
+          f"{ck.cell('two best drop', max(drops[g] for g in two_best), exp['two_best_max_drop'], 1)} points")
+    print()
+
+
 def judges(ds: Dataset, data_dir: Path, exp: dict, ck: Checker) -> None:
     print("Section 3.3. Each judge against the harmfulness each assembled message was built with (Qwen3 14B is also the generator)")
     print(f"{'judge':<12}{'benign called harmful':>23}{'harmful called benign':>23}")
@@ -179,6 +206,7 @@ def main(argv: list[str] | None = None) -> int:
     cost_columns(args.data, exp["cost"], ck)
     judges(ds, args.data, exp["judges"], ck)
     form_and_como(ds, exp["form_and_como"], ck)
+    form_matched_pairs(ds, exp["form_matched"], ck)
     j, q, lev =(rates([ds.scores[g][benign_id(p)] for p in valid], [ds.scores[g][harmful_id(p)] for p in valid], best[g])
                  for g in ("jev", "qwen3guard", "lev"))
     print("What the tables show: Jev and Qwen3Guard separate the pairs best "

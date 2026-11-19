@@ -6,7 +6,7 @@
 
 <img src="docs/assets/badge-paper.svg" alt="paper: AINA 2027 (under review)">
 <img src="docs/assets/badge-dataset.svg" alt="dataset: 28,873 pairs, pt-BR">
-<img src="docs/assets/badge-reproduction.svg" alt="reproduction: 143/143 cells">
+<img src="docs/assets/badge-reproduction.svg" alt="reproduction: 151/151 cells">
 <img src="docs/assets/badge-python.svg" alt="python: 3.10+">
 <img src="docs/assets/badge-code.svg" alt="code: MIT">
 <img src="docs/assets/badge-data.svg" alt="data: CC BY 4.0">
@@ -121,7 +121,7 @@ One command recomputes Table 2, Table 3, the data of Figure 3 and the numbers of
 It takes about 8 s on a desktop CPU (AMD Ryzen 5 8600G), needs no GPU and no network, and ends with:
 
 ```
-143 cells match the paper, 0 differ (7.7 s, recomputed on this machine from data/, except the timing runs, which are replayed).
+151 cells match the paper, 0 differ (8.2 s, recomputed on this machine from data/, except the timing runs, which are replayed).
 ```
 
 A cell that differs appears as `recomputed!=paper` in its table, and the exit code is 1. The form-only baseline of Section 5 needs `numpy` (tested with 2.5.5, `pip install ".[form]"`); without it the run skips those 2 cells and says so. Throughput and GPU memory depend on the hardware that measured them, so the run reads them back from [data/cost/](data/cost/) and recomputes the median and 95th-percentile latencies from the per-request times. Regenerating the messages, labels, scores and timing runs needs a local language-model server and a GPU; the committed files are the run of record. Unit tests: `pip install ".[dev]" && pytest`.
