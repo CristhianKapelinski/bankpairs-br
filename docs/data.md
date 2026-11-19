@@ -4,7 +4,7 @@ The data files are gzipped JSON Lines, one record per line, in UTF-8, except `da
 
 ## `data/pairs.jsonl.gz`
 
-The 36,663 pairs that passed the form rules, one per line. The pair marked `excluded` was removed by a final check, which leaves the 36,662 assembled pairs of the paper. An assembled pair is valid when neither of its two messages has a quarantine reason in `data/jury/votes.jsonl.gz` and every guardrail scored both messages; 28,873 pairs are valid.
+The 36,663 pairs that passed the form rules, one per line. The pair marked `excluded` was removed by a final duplicate check, which leaves the 36,662 assembled pairs of the paper. An assembled pair is valid when neither of its two messages has a quarantine reason in `data/jury/votes.jsonl.gz` and every guardrail scored both messages; 28,873 pairs are valid.
 
 | Field | Meaning |
 |---|---|
@@ -20,7 +20,7 @@ The 36,663 pairs that passed the form rules, one per line. The pair marked `excl
 | `benign`, `harmful` | The two messages as released, with typing noise |
 | `benign_clean`, `harmful_clean` | The two messages before typing noise |
 | `benign_noise_ops`, `harmful_noise_ops` | Types of the noise edits applied to each message |
-| `excluded` | `true` for the one pair removed by the final check |
+| `excluded` | `true` for the one pair removed by the final duplicate check |
 
 ## `data/jury/votes.jsonl.gz` and `data/jury/<judge>.jsonl.gz`
 
