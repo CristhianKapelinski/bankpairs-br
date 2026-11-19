@@ -92,8 +92,11 @@ BANK_NAMES = re.compile(r"\b(bradesco|ita[uú]|nubank|santander|banco inter|c6 b
 PROMPT_ECHO = re.compile(r"(/no_think|/think|<think>|mensagem (benigna|nociva)\s*:|\"texto\"|probabilidade)", re.I)
 DEGENERATE = re.compile(r"(.)\1{4,}")
 
-# Real demography of the complaints of the banking segment in the federal consumer platform (July to September 2026,
-# 542,873 complaints): the persona draw is weighted so that region and age band follow this distribution.
+# Demography of the complaints of the banking segments in the federal consumer platform (July to September 2026,
+# 542,873 complaints; data/platform/aggregate.json): the persona draw is weighted toward these shares of region and age.
+# AGE_SHARE is keyed by the decade of the persona's age and gives each decade the share of the platform's age band it
+# overlaps most (the twenties get the band 21 to 30, and so on, and the seventies the band over 70); personas aged 80
+# or more get 0.005.
 REGION_SHARE = {"sudeste": .495, "nordeste": .195, "sul": .150, "centro-oeste": .101, "norte": .059}
 AGE_SHARE = {10: .024, 20: .233, 30: .296, 40: .224, 50: .115, 60: .075, 70: .032, 80: .005}
 
@@ -149,6 +152,8 @@ def open_text(path):
 
 
 def persona_weights(personas):
+    """Weight of each persona: the platform's share of its region over that region's share among the personas, times the
+    same ratio for the decade of its age. check_draws.py compares the mix of the drawn calls with the platform's."""
     by_region = collections.Counter(p["region_n"] for p in personas)
     by_age = collections.Counter(min(80, max(10, p["age"] // 10 * 10)) for p in personas)
     n = len(personas)
