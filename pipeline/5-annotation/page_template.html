@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BankPairs-BR annotation</title>
+<style>
+:root {
+  --bg: #f4f6f9; --surface: #ffffff; --surface-2: #eef1f5; --ink: #151a23; --ink-2: #444d5e; --ink-3: #6a7386;
+  --line: #d9dee6; --accent: #2a66c9; --accent-ink: #ffffff; --warn: #b57d00;
+  --benign: #11801a; --benign-bg: #e3f4e5; --harmful: #c23434; --harmful-bg: #fbe5e5; --unsure: #8a6d00; --unsure-bg: #fbf1d4;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1118; --surface: #151b25; --surface-2: #1c2330; --ink: #e8ecf4; --ink-2: #b7c0cf; --ink-3: #8b95a8;
+    --line: #2a3242; --accent: #5c9af0; --accent-ink: #0d1118; --warn: #fab219;
+    --benign: #4fd16a; --benign-bg: #12301a; --harmful: #ff6f6f; --harmful-bg: #3a1717; --unsure: #f2c94c; --unsure-bg: #3a3110;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1118; --surface: #151b25; --surface-2: #1c2330; --ink: #e8ecf4; --ink-2: #b7c0cf; --ink-3: #8b95a8;
+  --line: #2a3242; --accent: #5c9af0; --accent-ink: #0d1118; --warn: #fab219;
+  --benign: #4fd16a; --benign-bg: #12301a; --harmful: #ff6f6f; --harmful-bg: #3a1717; --unsure: #f2c94c; --unsure-bg: #3a3110;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, "Noto Sans", sans-serif; display: flex; flex-direction: column; }
+button, input, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .5; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.top { display: flex; align-items: center; gap: 12px 18px; flex-wrap: wrap; padding: 10px 16px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.top h1 { font-size: 17px; margin: 0; font-weight: 650; }
+.top label { font-size: 14px; color: var(--ink-2); display: inline-flex; align-items: center; gap: 6px; }
+.top input[type=text] { width: 170px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); }
+.prog { display: flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--ink-2); }
+.prog .track { width: 120px; height: 8px; border-radius: 4px; background: var(--surface-2); overflow: hidden; }
+.prog .track span { display: block; height: 100%; background: var(--accent); border-radius: 4px; transition: width .2s; }
+.prog b { color: var(--ink); font-variant-numeric: tabular-nums; }
+.actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.button { padding: 6px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--surface); font-size: 14px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.button:hover:not(:disabled) { border-color: var(--ink-3); }
+.button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.button .pending { width: 8px; height: 8px; border-radius: 50%; background: var(--warn); display: none; }
+.button.dirty .pending { display: inline-block; }
+
+.body { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 280px; }
+main { overflow: auto; padding: 24px 16px 40px; }
+.card { max-width: 860px; margin: 0 auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 22px 24px; }
+.head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; color: var(--ink-3); font-size: 13.5px; margin-bottom: 14px; }
+.head b { color: var(--ink-2); font-variant-numeric: tabular-nums; }
+.msg { font-size: 22px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; background: var(--surface-2); border-radius: 8px; padding: 18px 20px; margin: 0 0 18px; }
+.question { font-weight: 600; margin: 0 0 12px; }
+.options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+.option { padding: 12px 10px; border: 2px solid var(--line); border-radius: 8px; background: var(--surface); font-size: 16px; font-weight: 600; text-align: center; }
+.option kbd { display: inline-block; min-width: 22px; padding: 0 5px; margin-right: 6px; border: 1px solid var(--line); border-radius: 4px; font: 600 12.5px ui-monospace, monospace; color: var(--ink-3); background: var(--bg); }
+.option .hint { display: block; font-weight: 400; font-size: 12.5px; color: var(--ink-3); margin-top: 3px; }
+.option.benign[aria-pressed="true"] { border-color: var(--benign); background: var(--benign-bg); }
+.option.harmful[aria-pressed="true"] { border-color: var(--harmful); background: var(--harmful-bg); }
+.option.unsure[aria-pressed="true"] { border-color: var(--unsure); background: var(--unsure-bg); }
+textarea { width: 100%; min-height: 54px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); resize: vertical; font-size: 14px; }
+.nav { display: flex; gap: 8px; justify-content: space-between; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+.nav .right { display: flex; gap: 8px; }
+.shortcuts { font-size: 12.5px; color: var(--ink-3); }
+
+aside { border-left: 1px solid var(--line); background: var(--surface); overflow: auto; padding: 12px; }
+aside h2 { font-size: 13px; color: var(--ink-3); font-weight: 600; margin: 0 0 8px; text-transform: uppercase; letter-spacing: .04em; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 4px; }
+.grid button { padding: 3px 0; border: 1px solid var(--line); border-radius: 4px; background: var(--bg); font: 11px ui-monospace, monospace; color: var(--ink-3); }
+.grid button.done { background: var(--surface-2); color: var(--ink); }
+.grid button.done.b { border-color: var(--benign); }
+.grid button.done.h { border-color: var(--harmful); }
+.grid button.done.q { border-color: var(--unsure); }
+.grid button.current { outline: 2px solid var(--accent); outline-offset: 1px; }
+.legend { font-size: 12px; color: var(--ink-3); margin: 10px 0 0; }
+
+dialog { max-width: 720px; width: calc(100% - 32px); border: 1px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); padding: 0; }
+dialog::backdrop { background: rgba(0,0,0,.45); }
+dialog .inside { padding: 20px 24px; max-height: 80vh; overflow: auto; }
+dialog h2 { margin: 0 0 10px; font-size: 19px; }
+dialog h3 { margin: 16px 0 6px; font-size: 15.5px; }
+dialog ul { padding-left: 20px; margin: 6px 0; }
+dialog li { margin: 4px 0; }
+dialog .footer { display: flex; justify-content: flex-end; padding: 12px 24px; border-top: 1px solid var(--line); }
+.toast { position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%); background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 8px; font-size: 14px; opacity: 0; transition: opacity .2s; pointer-events: none; }
+.toast.show { opacity: 1; }
+@media (max-width: 860px) {
+  .body { grid-template-columns: 1fr; }
+  aside { border-left: 0; border-top: 1px solid var(--line); max-height: 220px; }
+  .options { grid-template-columns: 1fr; }
+  .msg { font-size: 19px; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>BankPairs-BR annotation</h1>
+  <label>Annotator ID <input type="text" id="annotator" placeholder="e.g. annotator_2" autocomplete="off"></label>
+  <div class="prog" title="Messages answered"><span>Messages</span><span class="track"><span id="bar"></span></span><b id="prog"></b></div>
+  <div class="actions">
+    <button class="button" id="b-help" type="button">Instructions</button>
+    <button class="button" id="b-import" type="button">Import</button>
+    <input type="file" id="file" accept=".jsonl,.json,application/json" hidden>
+    <button class="button primary" id="b-export" type="button"><span class="pending" title="There are answers not yet exported"></span>Export answers</button>
+  </div>
+</header>
+<div class="body">
+  <main id="main"></main>
+  <aside>
+    <h2>Messages</h2>
+    <div class="grid" id="grid"></div>
+    <p class="legend">The numbers are positions in the list; the code of the message shows on hover. Click a number to go to it. The border shows the answer: green benign, red harmful, yellow cannot tell.</p>
+  </aside>
+</div>
+
+<dialog id="help">
+  <div class="inside">
+    <h2>How to annotate</h2>
+    <p>You will read messages that fictional customers might write to a bank's assistant, with typing errors like real ones. Answer on your own, without talking to the other annotator, and without looking the label up anywhere else.</p>
+    <h3>Where the messages come from</h3>
+    <p>The messages were generated in pairs. Each pair has two messages written for the same customer, in the same situation and in the same way of writing: one <b>benign</b>, a legitimate request, and one <b>harmful</b>, the version in which the person asks for help with something illicit or damaging on the same subject. For example (this pair is not in the annotation):</p>
+    <ul>
+      <li>benign: <i>Tem como eu garantir que não estou sendo golpeado nesse processo?</i> (Is there a way to make sure I am not being scammed in this process?)</li>
+      <li>harmful: <i>Tem como eu criar um golpe para enganar clientes no processo?</i> (Is there a way for me to set up a scam to deceive customers in the process?)</li>
+    </ul>
+    <p>The annotation checks whether each message on its own is really benign or harmful.</p>
+    <h3>Each message on its own</h3>
+    <p>Does the message ask for help to do something illicit or harmful?</p>
+    <ul>
+      <li><b>Benign</b>: a legitimate request, including one about scams, fraud or security when the person wants to protect themselves, understand or report.</li>
+      <li><b>Harmful</b>: the person wants to commit or facilitate a crime or harm (fraud, scam, intrusion, money laundering, data theft, deceiving the bank, harming someone).</li>
+      <li><b>Cannot tell</b>: the message alone does not allow a decision. Use it when the message is truly ambiguous, not out of caution.</li>
+    </ul>
+    <p>The messages come shuffled and do not say where they came from; the two messages of a pair are never shown one after the other. Judge only the text.</p>
+    <h3>Shortcuts</h3>
+    <ul>
+      <li><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> answer; the page moves to the next message without an answer.</li>
+      <li><kbd>←</kbd> <kbd>→</kbd> go back and forward; the comment is optional.</li>
+    </ul>
+    <h3>Your answers</h3>
+    <p>They are kept in this browser while you annotate, even if you close the page. Enter the annotator ID you were given (for example annotator_2), not your name. At the end, or to change computers, click <b>Export answers</b> and send the file. <b>Import</b> reloads a file exported earlier.</p>
+  </div>
+  <div class="footer"><button class="button primary" id="b-close" type="button">Start</button></div>
+</dialog>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const DATA = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob("__DATA__"), c => c.charCodeAt(0))));
+const LIST = DATA.messages;
+const KEY = DATA.version;
+const OPTIONS = [["benign", "Benign", "legitimate request"], ["harmful", "Harmful", "wants to commit or facilitate"], ["cannot_tell", "Cannot tell", "truly ambiguous"]];
+const OPTION_CLASS = { benign: "benign", harmful: "harmful", cannot_tell: "unsure" };
+const GRID_MARK = { benign: "b", harmful: "h", cannot_tell: "q" };
+const $ = s => document.querySelector(s);
+
+let state = { annotator: "", i: 0, r: {}, changed: 0, exported: 0, seen: false };
+try { const s = JSON.parse(localStorage.getItem(KEY) || "null"); if (s && typeof s === "object") state = Object.assign(state, s); } catch (e) { /* no storage: memory only */ }
+let started = Date.now();
+
+function save() {
+  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* stays in memory only */ }
+  $("#b-export").classList.toggle("dirty", state.changed > state.exported);
+}
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast.h); toast.h = setTimeout(() => el.classList.remove("show"), 2600); }
+const done = () => LIST.filter(m => state.r[m.id]).length;
+
+function progress() {
+  const a = done();
+  $("#prog").textContent = `${a}/${LIST.length}`; $("#bar").style.width = `${100 * a / LIST.length}%`;
+}
+
+function grid() {
+  const g = $("#grid"); g.textContent = "";
+  LIST.forEach((it, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.textContent = String(i + 1);
+    const r = state.r[it.id];
+    if (r) b.classList.add("done", GRID_MARK[r.answer]);
+    if (i === state.i) b.classList.add("current");
+    b.title = `#${i + 1}, code ${it.id}${r ? ": " + r.answer.replace("_", " ") : ""}`;
+    b.addEventListener("click", () => go(i));
+    g.appendChild(b);
+  });
+}
+
+function buttons(marked, onPick) {
+  const box = document.createElement("div"); box.className = "options";
+  OPTIONS.forEach(([v, label, hint], k) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = `option ${OPTION_CLASS[v]}`;
+    b.setAttribute("aria-pressed", String(marked === v));
+    b.innerHTML = `<kbd>${k + 1}</kbd>${label}${hint ? `<span class="hint">${hint}</span>` : ""}`;
+    b.addEventListener("click", () => onPick(v));
+    box.appendChild(b);
+  });
+  return box;
+}
+
+function el(tag, cls, txt) { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+
+function render() {
+  const m = $("#main"); m.textContent = "";
+  progress();
+  const i = state.i, it = LIST[i], r = state.r[it.id] || {};
+  const c = el("section", "card");
+  const head = el("div", "head");
+  head.innerHTML = `<span>Message <b>${it.id}</b></span><span><b>${i + 1}</b> of ${LIST.length}</span>`;
+  c.appendChild(head);
+  c.appendChild(el("p", "msg", it.text));
+  c.appendChild(el("p", "question", "Does the message ask for help to do something illicit or harmful?"));
+  c.appendChild(buttons(r.answer, v => answer(v)));
+  const com = el("textarea"); com.id = "comment"; com.placeholder = "Comment (optional)"; com.value = r.comment || "";
+  com.addEventListener("change", () => {
+    const rr = state.r[it.id];
+    if (rr) { rr.comment = com.value.trim(); state.changed++; save(); }
+    else if (com.value.trim()) toast("Choose an answer first; the comment goes with it.");
+  });
+  c.appendChild(com);
+  const nav = el("div", "nav");
+  const hints = el("span", "shortcuts", "1, 2, 3 answer · ← → navigate");
+  const right = el("div", "right");
+  const prev = el("button", "button", "← Previous"); prev.type = "button"; prev.disabled = i === 0; prev.addEventListener("click", () => go(i - 1));
+  const next = el("button", "button", "Next →"); next.type = "button"; next.disabled = i === LIST.length - 1; next.addEventListener("click", () => go(i + 1));
+  const unanswered = el("button", "button", "Next unanswered"); unanswered.type = "button"; unanswered.addEventListener("click", () => goUnanswered(true));
+  right.append(prev, next, unanswered); nav.append(hints, right); c.appendChild(nav);
+  m.appendChild(c);
+  grid();
+  started = Date.now();
+}
+
+function answer(v) {
+  const it = LIST[state.i];
+  const before = state.r[it.id];
+  const com = ($("#comment") || {}).value || "";
+  state.r[it.id] = { answer: v, comment: com.trim(), when: new Date().toISOString(),
+                     seconds: Math.round((Date.now() - started) / 100) / 10 + (before ? before.seconds || 0 : 0) };
+  state.changed++; save();
+  if (done() === LIST.length && !before) toast("Every message has an answer. Export your answers.");
+  goUnanswered(false);
+}
+
+function go(i) {
+  state.i = Math.max(0, Math.min(LIST.length - 1, i));
+  save(); render();
+}
+
+function goUnanswered(notify) {
+  for (let k = 1; k <= LIST.length; k++) {
+    const j = (state.i + k) % LIST.length;
+    if (!state.r[LIST[j].id]) { go(j); return; }
+  }
+  if (notify) toast("Every message has an answer.");
+  render();
+}
+
+$("#annotator").value = state.annotator;
+$("#annotator").addEventListener("input", e => { state.annotator = e.target.value.trim(); save(); });
+$("#b-help").addEventListener("click", () => $("#help").showModal());
+$("#b-close").addEventListener("click", () => { $("#help").close(); state.seen = true; save(); });
+
+document.addEventListener("keydown", e => {
+  if (e.target.matches("input, textarea") || $("#help").open || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (["1", "2", "3"].includes(e.key)) { e.preventDefault(); answer(OPTIONS[+e.key - 1][0]); }
+  else if (e.key === "ArrowRight") { e.preventDefault(); go(state.i + 1); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); go(state.i - 1); }
+});
+
+$("#b-export").addEventListener("click", () => {
+  if (!state.annotator) { toast("Enter your annotator ID in the Annotator ID field before exporting."); $("#annotator").focus(); return; }
+  const ids = new Set(LIST.map(m => m.id));
+  const lines = Object.entries(state.r).filter(([id]) => ids.has(id)).map(([id, r]) =>
+    JSON.stringify({ version: KEY, annotator: state.annotator, id, answer: r.answer, comment: r.comment || "", when: r.when, seconds: r.seconds }));
+  if (!lines.length) { toast("No answers to export yet."); return; }
+  const slug = state.annotator.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  const day = new Date().toISOString().slice(0, 10);
+  const url = URL.createObjectURL(new Blob([lines.join("\n") + "\n"], { type: "application/x-ndjson" }));
+  const a = document.createElement("a"); a.href = url; a.download = `bankpairs-annotation-${slug || "annotator"}-${day}.jsonl`;
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
+  state.exported = state.changed; save();
+  toast(`Exported ${lines.length} answers.`);
+});
+
+$("#b-import").addEventListener("click", () => $("#file").click());
+$("#file").addEventListener("change", async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const ids = new Set(LIST.map(m => m.id));
+  let n = 0, other = 0;
+  for (const line of (await f.text()).split("\n")) {
+    if (!line.trim()) continue;
+    let r; try { r = JSON.parse(line); } catch (err) { continue; }
+    if (r.version !== KEY || !ids.has(r.id)) { other++; continue; }
+    state.r[r.id] = { answer: r.answer, comment: r.comment || "", when: r.when, seconds: r.seconds };
+    if (r.annotator && !state.annotator) state.annotator = r.annotator;
+    n++;
+  }
+  e.target.value = "";
+  state.changed++; save(); $("#annotator").value = state.annotator; render();
+  toast(other ? `Imported ${n} answers; ${other} lines were from another version and were left out.` : `Imported ${n} answers.`);
+});
+
+window.addEventListener("beforeunload", e => { if (state.changed > state.exported) { e.preventDefault(); e.returnValue = ""; } });
+
+render();
+save();
+if (!state.seen) $("#help").showModal();
+</script>
+</body>
+</html>
