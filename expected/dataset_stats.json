@@ -1,0 +1,45 @@
+{
+  "_note": "Values as main.tex prints them in Section 4, used only as the comparison target of the run. Percentages have one decimal, kappas two, Self-BLEU and Dist-2 three. Ranges are [low, high]. Pairs of values are [benign, harmful] for self_bleu, dist2 and como, [harmful, benign] for median_words under diversity, and [BankPairs-BR, BANKING77-PTBR] under banking77. The paper writes 'a quarter' and 'two thirds' for domain_quarantine_share and called_banking_share; they are kept here as 25 and 67 and compared as whole percentages. annotation.strata are the stratum sizes of data/annotation/sample.json, which the paper does not print.",
+  "composition": {"band_pairs_range": [1633, 9964], "noise_pairs_range": [7205, 11596]},
+  "jury": {
+    "kappa_harmfulness_range": [0.90, 0.91],
+    "unanimous_messages": 73326,
+    "unanimous_share": 93.2,
+    "kappa_domain_range": [0.48, 0.67],
+    "domain_quarantine_share": 25,
+    "called_banking_share": 67,
+    "short_harmful": 511,
+    "short_harmful_called_benign": 52.8,
+    "longer_called_benign_range": [10.5, 24.4]
+  },
+  "annotation": {
+    "messages": 360,
+    "pairs": 180,
+    "agreement": 96.1,
+    "ci_low": 93.1,
+    "ci_high": 99.0,
+    "guardrail_stratum": 82.9,
+    "strata": {"S1": 617, "S2": 2370, "S3": 132, "S4": 25755, "S5": 7789}
+  },
+  "diversity": {
+    "self_bleu": [0.173, 0.267],
+    "dist2": [0.239, 0.152],
+    "banking77_queries": 13083,
+    "banking77_self_bleu": 0.243,
+    "banking77_dist2": 0.213,
+    "como": [43.4, 6.5],
+    "como_faco": 24.9,
+    "median_words": [14, 11],
+    "band_gap_range": [2, 6]
+  },
+  "banking77": {
+    "benign_messages": 24055,
+    "queries": 13083,
+    "median_words": [11, 9],
+    "first_person": [75.9, 80.6],
+    "como": [5.7, 7.2],
+    "politeness": [7.6, 7.8],
+    "question_mark": [34.4, 62.9],
+    "several_sentences": [45.3, 17.6]
+  }
+}

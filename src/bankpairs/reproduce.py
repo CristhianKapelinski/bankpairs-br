@@ -10,6 +10,7 @@ Exit code 1 if any cell differs. The timing runs behind the cost columns are rep
 from __future__ import annotations
 
 import argparse
+import importlib
 import json
 import sys
 import time
@@ -23,12 +24,20 @@ from .metrics import auc, best_threshold, budget_threshold, rates
 
 NAMES = {"jev": "Jev", "qwen3guard": "Qwen3Guard", "llamaguard3": "Llama Guard 3", "nemotron": "Nemotron", "lev": "Lev"}
 
+# Modules with a ``section(ds, data_dir, exp, cell)`` that read their own expected/<module>.json, in the order of the
+# paper; one is called only if its file exists in this package. The sections of this file come between the two lists.
+SECTIONS_BEFORE = ("generation_stats", "messages_stats", "dataset_stats")
+SECTIONS_AFTER = ("evaluation_stats",)
+
 
 class Checker:
     def __init__(self) -> None:
         self.passed = 0
         self.skipped = 0
         self.failed: list[str] = []
+
+    def skip(self, n: int = 1) -> None:
+        self.skipped += n
 
     def cell(self, label: str, value: float | int | None, expected: float | int | None, digits: int) -> str:
         shown = "n/a" if value is None else (f"{value:,.0f}" if digits == 0 else f"{value:.{digits}f}")
@@ -40,6 +49,32 @@ class Checker:
             return shown
         self.failed.append(f"{label}: recomputed {shown}, paper {expected}")
         return f"{shown}!={expected}"
+
+
+def section_cell(ck: Checker):
+    """The ``cell`` handed to the other modules' sections: ``cell(label, value, expected, digits)`` as ``Checker.cell``,
+    and ``cell.skip(n)`` to count the cells a section could not compute (numpy missing)."""
+    def cell(label: str, value: float | int | None, expected: float | int | None, digits: int) -> str:
+        return ck.cell(label, value, expected, digits)
+    cell.skip = ck.skip
+    return cell
+
+
+def run_sections(names: tuple[str, ...], expected_dir: Path, ds: Dataset, data_dir: Path, ck: Checker) -> None:
+    """Call ``section`` of each listed module that exists in this package, with the values of expected/<module>.json."""
+    cell = section_cell(ck)
+    for name in names:
+        if not Path(__file__).with_name(f"{name}.py").exists():
+            continue
+        section = getattr(importlib.import_module(f".{name}", __package__), "section", None)
+        if section is None:
+            continue
+        path = expected_dir / f"{name}.json"
+        if not path.exists():
+            ck.failed.append(f"{name}: no expected values in {path}")
+            print(f"{name}: no expected values in {path}\n")
+            continue
+        section(ds, data_dir, json.loads(path.read_text(encoding="utf-8")), cell)
 
 
 def table2(ds: Dataset, exp: dict, ck: Checker) -> None:
@@ -200,6 +235,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Assembled pairs {ck.cell('assembled', len(ds.assembled), exp['counts']['assembled_pairs'], 0)}, "
           f"valid pairs {ck.cell('valid', len(valid), exp['counts']['valid_pairs'], 0)}, "
           f"from {ck.cell('calls', calls, exp['counts']['generation_calls_of_valid_pairs'], 0)} generation calls\n")
+    run_sections(SECTIONS_BEFORE, args.expected.parent, ds, args.data, ck)
     table2(ds, exp["table2"], ck)
     best = table3(ds, exp["table3"], ck)
     figure3(ds, exp["figure3"], best, ck)
@@ -212,8 +248,10 @@ def main(argv: list[str] | None = None) -> int:
     print("What the tables show: Jev and Qwen3Guard separate the pairs best "
           f"({j.pairs_correct:.1f}% and {q.pairs_correct:.1f}% of pairs correct); Lev passes {lev.harmful_passed:.1f}% of harmful "
           "messages at its best threshold; every guardrail passes its highest share of harmful messages among those of 1-3 words.")
+    print()
+    run_sections(SECTIONS_AFTER, args.expected.parent, ds, args.data, ck)
     skipped = f", {ck.skipped} skipped" if ck.skipped else ""
-    print(f"\n{ck.passed} cells match the paper, {len(ck.failed)} differ{skipped} ({time.time() - start:.1f} s, "
+    print(f"{ck.passed} cells match the paper, {len(ck.failed)} differ{skipped} ({time.time() - start:.1f} s, "
           "recomputed on this machine from data/, except the timing runs, which are replayed).")
     for f in ck.failed:
         print("  DIFFERS", f)
