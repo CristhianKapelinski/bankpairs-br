@@ -1,22 +1,40 @@
 {
- "_note": "Wall-clock time and GPU memory of the cost runs behind the msg/s and GiB columns of Table 3. Hardware-dependent measurements: the artifact reads them back, it cannot regenerate them without the same GPU and API. Per-request latencies are in latency.jsonl.gz.",
+ "_note": "Wall-clock time and GPU memory of the cost runs behind the msg/s and GiB columns of Table 3. Hardware-dependent measurements: the artifact reads them back, it cannot regenerate them without the same GPU and API. Per-request latencies are in latency.jsonl.gz; the 8,000 sampled message ids are in sample_ids.txt.",
  "local": {
   "gpu": "NVIDIA GeForce RTX 5080, 16 GB, driver 595.80",
-  "server": "llama.cpp server, image ghcr.io/ggml-org/llama.cpp@sha256:962077c3231fe2005da07be469136c25222b4d48434e98634bd20fa9cc1fc949, 8-bit GGUF weights, 4 slots, deterministic decoding",
+  "server": "llama.cpp server, image ghcr.io/ggml-org/llama.cpp@sha256:962077c3231fe2005da07be469136c25222b4d48434e98634bd20fa9cc1fc949, 8-bit GGUF weights, 4 slots (context 6,144 tokens for the guard models, 4,096 for Lev), deterministic decoding",
   "requests_in_flight": 4,
-  "sample": "8,000 of the 73,324 scored messages, drawn at random with seed 2026; the same sample for every guardrail, one guardrail at a time on an otherwise idle GPU",
+  "sample": "8,000 messages drawn at random with seed 2026 (sample_ids.txt); the same sample for every guardrail, one guardrail at a time on an otherwise idle GPU, Lev with the harmfulness question only",
   "guardrails": {
-   "llamaguard3": {"messages": 8000, "wall_seconds": 244, "process_mib": 8790},
-   "qwen3guard": {"messages": 8000, "wall_seconds": 470, "process_mib": 8938},
-   "nemotron": {"messages": 8000, "wall_seconds": 461, "process_mib": 8790},
-   "lev": {"messages": 8000, "wall_seconds": 438, "process_mib": 4972}
+   "llamaguard3": {
+    "messages": 8000,
+    "wall_seconds": 247,
+    "process_mib": 8790
+   },
+   "qwen3guard": {
+    "messages": 8000,
+    "wall_seconds": 474,
+    "process_mib": 8938
+   },
+   "nemotron": {
+    "messages": 8000,
+    "wall_seconds": 464,
+    "process_mib": 8790
+   },
+   "lev": {
+    "messages": 8000,
+    "wall_seconds": 163,
+    "process_mib": 4972
+   }
   }
  },
  "jev": {
   "api_version": "jev-1.13.0",
   "requests_in_flight": 4,
-  "messages": 73324,
-  "wall_seconds": [2497, 2674],
-  "_note": "the run that scored the dataset, in two parts after an interruption"
+  "messages": 73326,
+  "wall_seconds": [
+   4889
+  ],
+  "_note": "the run that scored the dataset, one request per message with the harmfulness question only"
  }
 }

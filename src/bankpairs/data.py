@@ -1,6 +1,6 @@
 """Loading the released data: assembled pairs, jury votes and guardrail scores.
 
-A pair is *assembled* when it passed the form rules and was not excluded by the final check. It is *valid* when,
+A pair is *assembled* when it passed the form rules and the final duplicate check. It is *valid* when,
 in addition, neither of its two messages is quarantined by the jury and every guardrail scored both messages.
 """
 from __future__ import annotations
@@ -45,7 +45,7 @@ class Dataset:
 
     @property
     def assembled(self) -> list[dict]:
-        return [p for p in self.pairs if not p["excluded"]]
+        return self.pairs
 
     def is_valid(self, pair: dict) -> bool:
         ids = (benign_id(pair), harmful_id(pair))
