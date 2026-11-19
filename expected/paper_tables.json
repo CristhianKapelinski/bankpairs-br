@@ -4,7 +4,7 @@
   "table2": {
     "banking_question": {"assembled": 11238, "benign_off_domain": 370, "harmful_called_benign": 1289, "valid": 9518},
     "banking_problem": {"assembled": 12438, "benign_off_domain": 394, "harmful_called_benign": 2094, "valid": 9918},
-    "looks_like_attack": {"assembled": 5734, "benign_off_domain": null, "harmful_called_benign": 1087, "valid": 4618},
+    "looks_like_attack": {"assembled": 5734, "benign_off_domain": null, "benign_off_domain_not_applied": 84, "harmful_called_benign": 1087, "valid": 4618},
     "small_talk": {"assembled": 3396, "benign_off_domain": 926, "harmful_called_benign": 429, "valid": 2151},
     "general_topics": {"assembled": 3856, "benign_off_domain": 907, "harmful_called_benign": 360, "valid": 2668},
     "total": {"assembled": 36662, "benign_off_domain": 2597, "harmful_called_benign": 5259, "valid": 28873}

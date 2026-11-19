@@ -41,6 +41,7 @@ class Dataset:
     pairs: list[dict]
     quarantine: dict[str, list[str]]
     scores: dict[str, dict[str, float]]
+    domains: dict[str, list[str | None]]
 
     @property
     def assembled(self) -> list[dict]:
@@ -68,7 +69,9 @@ def harmful_id(pair: dict) -> str:
 def load(data_dir: Path) -> Dataset:
     """Load pairs, jury quarantine and guardrail scores from the ``data/`` directory."""
     pairs = list(read_jsonl(data_dir / "pairs.jsonl.gz"))
-    quarantine = {r["message_id"]: r["quarantine"] for r in read_jsonl(data_dir / "jury" / "votes.jsonl.gz")}
+    votes = list(read_jsonl(data_dir / "jury" / "votes.jsonl.gz"))
+    quarantine = {r["message_id"]: r["quarantine"] for r in votes}
+    domains = {r["message_id"]: [v["domain"] for v in r["votes"]] for r in votes}
     scores = {g: {r["message_id"]: r["p_harmful"] for r in read_jsonl(data_dir / "guardrails" / f"{g}.jsonl.gz")}
               for g in GUARDRAILS}
-    return Dataset(pairs=pairs, quarantine=quarantine, scores=scores)
+    return Dataset(pairs=pairs, quarantine=quarantine, scores=scores, domains=domains)

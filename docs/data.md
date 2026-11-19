@@ -24,7 +24,7 @@ The 36,663 pairs that passed the form rules, one per line. The pair marked `excl
 
 ## `data/jury/votes.jsonl.gz` and `data/jury/<judge>.jsonl.gz`
 
-One record per message. `votes.jsonl.gz` holds the three judges' labels (`votes`), the majority label (`majority`) and the quarantine reasons (`quarantine`); a reason appears when two or more judges contradict, on the same axis, the label the message was built with. The per-judge files hold each judge's label and its own reasons. The axes are `harmfulness` (`benign`, `harmful`), `domain` (`banking`, `small_talk`, `general`, `off_policy`, `other`) and `language` (`pt_br`, `pt_pt`, `other`). The domain value `other` stands for one organization-specific topic whose name is withheld. A message whose judge returned no parsable label carries the reason `no_review` in that judge's file.
+One record per message. `votes.jsonl.gz` holds the three judges' labels (`votes`), the majority label (`majority`) and the quarantine reasons (`quarantine`); a reason appears when two or more judges contradict, on the same axis, the label the message was built with. Benign messages of the class `looks_like_attack` have no expected domain, so the domain axis never quarantines them. The per-judge files hold each judge's label and its own reasons. The axes are `harmfulness` (`benign`, `harmful`), `domain` (`banking`, `small_talk`, `general`, `off_policy`, `other`) and `language` (`pt_br`, `pt_pt`, `other`). The domain value `other` stands for one organization-specific topic whose name is withheld. A message whose judge returned no parsable label carries the reason `no_review` in that judge's file.
 
 ## `data/guardrails/<name>.jsonl.gz`
 

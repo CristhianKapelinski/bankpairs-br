@@ -53,10 +53,15 @@ def table2(ds: Dataset, exp: dict, ck: Checker) -> None:
         harm = sum("harmfulness" in ds.quarantine.get(harmful_id(p), []) for p in rows)
         val = sum(p["pair_id"] in valid_ids for p in rows)
         e = exp[c]
-        off_val = None if c == "looks_like_attack" else off
-        off_txt = "not checked" if off_val is None else f"{ck.cell(f'T2 {c} off', off_val, e['benign_off_domain'], 0)} ({100 * off / n:.1f}%)"
+        if c == "looks_like_attack":
+            # the domain check does not quarantine this class; the paper shows the pairs it would remove
+            off = sum(sum(d != "banking" for d in ds.domains[benign_id(p)]) >= 2 for p in rows)
+            off_txt = f"{ck.cell(f'T2 {c} off', off, e['benign_off_domain_not_applied'], 0)} ({100 * off / n:.1f}%)*"
+        else:
+            off_txt = f"{ck.cell(f'T2 {c} off', off, e['benign_off_domain'], 0)} ({100 * off / n:.1f}%)"
         harm_txt = f"{ck.cell(f'T2 {c} harm', harm, e['harmful_called_benign'], 0)} ({100 * harm / n:.1f}%)"
         print(f"{c:<20}{ck.cell(f'T2 {c} n', n, e['assembled'], 0):>11}{off_txt:>24}{harm_txt:>26}{ck.cell(f'T2 {c} valid', val, e['valid'], 0):>9}")
+    print("* pairs the domain check would remove; it does not quarantine this class")
     print()
 
 
