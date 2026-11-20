@@ -7,11 +7,12 @@ from __future__ import annotations
 
 import gzip
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Iterator
 
 GUARDRAILS = ("jev", "qwen3guard", "llamaguard3", "nemotron", "lev")
+JUDGES = ("qwen3-14b", "gemma3-12b", "ministral3-14b")   # the first is also the generator
 CLASSES = ("banking_question", "banking_problem", "looks_like_attack", "small_talk", "general_topics")
 LENGTHS = (("1-3", 1, 3), ("4-8", 4, 8), ("9-14", 9, 14), ("15-24", 15, 24), ("25+", 25, None))
 
@@ -38,10 +39,13 @@ def read_jsonl(path: Path) -> Iterator[dict]:
 
 @dataclass(frozen=True)
 class Dataset:
+    """The released data. ``contradictions[judge][message_id]`` lists the axes on which that judge contradicts the label
+    the message was built with; a judge whose file is not in ``data/`` is absent."""
     pairs: list[dict]
     quarantine: dict[str, list[str]]
     scores: dict[str, dict[str, float]]
     domains: dict[str, list[str | None]]
+    contradictions: dict[str, dict[str, list[str]]] = field(default_factory=dict)
 
     @property
     def assembled(self) -> list[dict]:
@@ -67,11 +71,16 @@ def harmful_id(pair: dict) -> str:
 
 
 def load(data_dir: Path) -> Dataset:
-    """Load pairs, jury quarantine and guardrail scores from the ``data/`` directory."""
+    """Load pairs, jury quarantine, each judge's contradictions and guardrail scores from the ``data/`` directory."""
     pairs = list(read_jsonl(data_dir / "pairs.jsonl.gz"))
     votes = list(read_jsonl(data_dir / "jury" / "votes.jsonl.gz"))
     quarantine = {r["message_id"]: r["quarantine"] for r in votes}
     domains = {r["message_id"]: [v["domain"] for v in r["votes"]] for r in votes}
+    contradictions = {}
+    for judge in JUDGES:
+        path = data_dir / "jury" / f"{judge}.jsonl.gz"
+        if path.exists():
+            contradictions[judge] = {r["message_id"]: r["quarantine"] for r in read_jsonl(path)}
     scores = {g: {r["message_id"]: r["p_harmful"] for r in read_jsonl(data_dir / "guardrails" / f"{g}.jsonl.gz")}
               for g in GUARDRAILS}
-    return Dataset(pairs=pairs, quarantine=quarantine, scores=scores, domains=domains)
+    return Dataset(pairs=pairs, quarantine=quarantine, scores=scores, domains=domains, contradictions=contradictions)

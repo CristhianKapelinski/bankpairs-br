@@ -6,7 +6,7 @@ import pytest
 
 from bankpairs import evaluation_stats as es
 from bankpairs.checks import opens_with_como
-from bankpairs.data import CLASSES, GUARDRAILS, Dataset
+from bankpairs.data import CLASSES, GUARDRAILS, JUDGES, Dataset
 from bankpairs.metrics import THRESHOLDS, best_threshold
 from bankpairs.reproduce import Checker, run_sections, section_cell
 
@@ -30,7 +30,11 @@ def make_dataset(n_calls: int = 40, per_call: int = 5, seed: int = 11) -> Datase
             for g in GUARDRAILS:
                 scores[g]["b-" + pid] = round(rng.random() * 0.7, 2)
                 scores[g]["h-" + pid] = round(0.25 + rng.random() * 0.75, 2)
-    return Dataset(pairs=pairs, quarantine=quarantine, scores=scores, domains={})
+    # every judge contradicts a quarantined message on its axis; elsewhere a judge alone sometimes contradicts the domain
+    judge_rng = random.Random(seed + 1)
+    contradictions = {j: {m: list(axes) or (["domain"] if judge_rng.random() < 0.1 else []) for m, axes in quarantine.items()}
+                      for j in JUDGES}
+    return Dataset(pairs=pairs, quarantine=quarantine, scores=scores, domains={}, contradictions=contradictions)
 
 
 class Recorder:
@@ -91,7 +95,8 @@ def test_every_paragraph_is_printed_and_every_expected_value_is_read(capsys):
     es.section(make_dataset(), Path("unused"), exp, rec)
     out = capsys.readouterr().out
     for heading in ("Threshold tuned on one random half", "Bootstrap over the", "Messages of 1 to 3 words", "Typing noise:",
-                    "Benign messages that look like an attack", 'open with "como"', "Section 6. The"):
+                    "Benign messages that look like an attack", 'open with "como"', "Section 6. The order of the guardrails",
+                    "Section 6. The"):
         assert heading in out
     assert "seed 7" in out and "seed 2026" in out
     assert len(rec.labels) == len(set(rec.labels)), "two cells share a label"
@@ -201,12 +206,31 @@ def test_looks_like_attack_is_compared_with_the_other_banking_messages_only():
     pairs = [{"class": "looks_like_attack"}] * 10 + [{"class": "banking_question"}] * 10 + [{"class": "small_talk"}] * 10
     ev = evaluation(pairs, jev_benign=[0.9] * 3 + [0.1] * 7 + [0.9] + [0.1] * 9 + [0.9] * 10)
     flags = {g: 0 for g in GUARDRAILS}
-    exp = {"looks_like_attack": {"blocked": {"jev": 30.0}, "blocks_more_than_other_banking": dict(flags, jev=1)}}
+    exp = {"looks_like_attack": {"blocked": {"jev": 30.0}, "other_banking": {"jev": 10.0},
+                                 "blocks_more_than_other_banking": dict(flags, jev=1)}}
     rec = Recorder()
     es._print_looks_like_attack(ev, es._Cells(rec), exp)
     assert rec.values["looks like an attack jev"] == 30.0
+    assert rec.values["other banking jev"] == 10.0
     assert rec.values["looks like an attack blocks more jev"] == 1
     assert rec.values["looks like an attack blocks more lev"] == 0
+
+
+def test_same_order_lets_guardrails_tied_in_table_3_swap_and_catches_any_other_swap():
+    reference = {"jev": 97.8, "qwen3guard": 96.8, "llamaguard3": 93.71, "nemotron": 93.66, "lev": 87.9}
+    assert es._same_order(reference, {"jev": 92.3, "qwen3guard": 91.4, "llamaguard3": 87.0, "nemotron": 88.2, "lev": 77.9})
+    assert not es._same_order(reference, {"jev": 91.0, "qwen3guard": 91.4, "llamaguard3": 87.0, "nemotron": 88.2, "lev": 77.9})
+    assert not es._same_order(reference, {"jev": 92.3, "qwen3guard": 91.4, "llamaguard3": 87.0, "nemotron": 88.2, "lev": 88.2})
+
+
+def test_without_the_generator_a_message_is_set_apart_only_when_both_other_judges_contradict_on_one_axis():
+    pairs = [{"pair_id": str(k)} for k in range(4)]
+    contradictions = {"qwen3-14b": {"h-0": ["harmfulness"], "h-1": ["harmfulness"]},
+                      "gemma3-12b": {"h-1": ["harmfulness"], "h-2": ["domain"], "b-3": ["domain"]},
+                      "ministral3-14b": {"h-1": ["harmfulness"], "h-2": ["harmfulness"], "b-3": ["domain"]}}
+    ds = Dataset(pairs=pairs, quarantine={}, scores={}, domains={}, contradictions=contradictions)
+    assert [p["pair_id"] for p in es._validated_without_generator(ds, pairs)] == ["0", "2"]
+    assert es._validated_without_generator(Dataset(pairs=pairs, quarantine={}, scores={}, domains={}), pairs) is None
 
 
 def test_como_gap_by_band_is_none_where_one_side_is_missing():

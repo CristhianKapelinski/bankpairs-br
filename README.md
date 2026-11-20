@@ -6,7 +6,7 @@
 
 <img src="docs/assets/badge-paper.svg" alt="paper: AINA 2027 (under review)">
 <img src="docs/assets/badge-dataset.svg" alt="dataset: 28,874 pairs, pt-BR">
-<img src="docs/assets/badge-reproduction.svg" alt="reproduction: 346/346 cells">
+<img src="docs/assets/badge-reproduction.svg" alt="reproduction: 351/351 cells">
 <img src="docs/assets/badge-python.svg" alt="python: 3.10+">
 <img src="docs/assets/badge-code.svg" alt="code: MIT">
 <img src="docs/assets/badge-data.svg" alt="data: CC BY 4.0">
@@ -102,7 +102,7 @@ pip install .
 from pathlib import Path
 from bankpairs.data import load
 
-ds = load(Path("data"))   # pairs, jury quarantine and guardrail scores
+ds = load(Path("data"))   # pairs, jury quarantine, each judge's contradictions and guardrail scores
 pairs = ds.valid          # the 28,874 valid pairs
 p = pairs[0]
 print(p["class"], p["register"], p["band"], p["noise_rate"])
@@ -118,10 +118,10 @@ One command recomputes, from the committed data, every number of the paper that 
 ./scripts/reproduce.sh
 ```
 
-It takes about 16 s on a desktop CPU (AMD Ryzen 5 8600G), needs no GPU and no network, and ends with:
+It takes about 21 s on a desktop CPU (AMD Ryzen 5 8600G), needs no GPU and no network, and ends with:
 
 ```
-346 cells match the paper, 0 differ (15.2 s, recomputed on this machine from data/, except the timing runs, which are replayed).
+351 cells match the paper, 0 differ (20.4 s, recomputed on this machine from data/, except the timing runs, which are replayed).
 ```
 
 A cell that differs appears as `recomputed!=paper` in its block, and the exit code is 1. The form-only baseline, the bootstrap intervals and the split-half test need `numpy` (tested with 2.5.5, `pip install ".[form]"`); without it the run skips those 12 cells, says so, and checks the other 328. Every random draw uses a fixed seed, printed in the output. Throughput and GPU memory depend on the hardware that measured them, so the run reads them back from [data/cost/](data/cost/) and recomputes the median and 95th-percentile latencies from the per-request times. Regenerating the messages, labels, scores and timing runs needs a local language-model server and a GPU ([pipeline/](pipeline/)); the committed files are the run of record. Two checks go one step further back, also without GPU or network: `python pipeline/1-topics-personas-situations/aggregate_complaints.py data/platform --triples data/generation/complaint_triples.jsonl.gz` recounts the complaint triples from the platform's three files (about 5 s), and `python pipeline/2-messages/check_draws.py` replays the draw of the 10,000 generation calls and compares it with the stored pairs (under a second). Unit tests: `pip install ".[dev]" && pytest`.
