@@ -277,8 +277,8 @@ def _jury(ds: Dataset, data_dir: Path, exp: dict, cell: Cell) -> None:
 
 def _annotation(ds: Dataset, data_dir: Path, exp: dict, cell: Cell) -> None:
     sample_path, responses_path = data_dir / SAMPLE_FILE, data_dir / RESPONSES_FILE
-    print("Section 4. Human annotation of 360 messages, weighted by the size of each stratum of the valid pairs, "
-          '"cannot tell" counted as a miss')
+    print("Section 4. Human annotation of 360 messages by two annotators, weighted by the size of each stratum of the valid "
+          'pairs, "cannot tell" counted as a miss')
     if not (sample_path.exists() and responses_path.exists()):
         print(f"  skipped: {SAMPLE_FILE} or {RESPONSES_FILE} not found in {data_dir}")
         print()
@@ -291,27 +291,29 @@ def _annotation(ds: Dataset, data_dir: Path, exp: dict, cell: Cell) -> None:
     pairs = {m["pair_id"] for m in sample["messages"]}
     print(f"  {cell('annotated messages', len(sample['messages']), exp['messages'], 0)} messages of "
           f"{cell('annotated pairs', len(pairs), exp['pairs'], 0)} assembled pairs")
-    annotators = sorted({r["annotator"] for r in rows})
-    for annotator in annotators:
+    annotators = sorted({r["annotator"] for r in rows}, key=lambda a: int(a.rsplit("_", 1)[1]))
+    for k, annotator in enumerate(annotators):
         counts = stratum_counts(sample, rows, annotator)
         estimate, low, high = weighted_agreement(counts, sizes)
-        s1 = counts["S1"]
-        if annotator == "annotator_1":
-            print(f"  {annotator} agrees with {cell('annotation agreement', 100 * estimate, exp['agreement'], 1)}% of the labels in valid pairs "
-                  f"(95% confidence interval {cell('annotation ci low', 100 * low, exp['ci_low'], 1)} to "
-                  f"{cell('annotation ci high', 100 * high, exp['ci_high'], 1)}), with "
-                  f"{cell('guardrail stratum agreement', pct(*s1), exp['guardrail_stratum'], 1)}% where the guardrails disagree")
+        s1 = pct(*counts["S1"])
+        if k < len(exp["annotators"]):
+            e = exp["annotators"][k]
+            print(f"  {annotator} agrees with {cell(f'{annotator} agreement', 100 * estimate, e['agreement'], 1)}% of the labels in "
+                  f"valid pairs (95% confidence interval {cell(f'{annotator} ci low', 100 * low, e['ci_low'], 1)} to "
+                  f"{cell(f'{annotator} ci high', 100 * high, e['ci_high'], 1)}), with "
+                  f"{cell(f'{annotator} guardrail stratum agreement', s1, e['guardrail_stratum'], 1)}% where the guardrails disagree")
         else:
             print(f"  {annotator} agrees with {100 * estimate:.1f}% of the labels in valid pairs (95% confidence interval "
-                  f"{100 * low:.1f} to {100 * high:.1f}), with {pct(*s1):.1f}% where the guardrails disagree")
+                  f"{100 * low:.1f} to {100 * high:.1f}), with {s1:.1f}% where the guardrails disagree (not in the paper)")
     if len(annotators) > 1:
         first = {r["item"]: r["answer"] for r in rows if r["annotator"] == annotators[0]}
         second = {r["item"]: r["answer"] for r in rows if r["annotator"] == annotators[1]}
         common = sorted(set(first) & set(second))
         if common:
-            same = sum(first[i] == second[i] for i in common)
-            print(f"  {annotators[0]} and {annotators[1]} on {len(common)} common messages: {pct(same, len(common)):.1f}% equal answers, "
-                  f"kappa {kappa([first[i] for i in common], [second[i] for i in common]):.2f}")
+            same = pct(sum(first[i] == second[i] for i in common), len(common))
+            between = kappa([first[i] for i in common], [second[i] for i in common])
+            print(f"  {annotators[0]} and {annotators[1]} give the same answer to {cell('same answer', same, exp['same_answer'], 1)}% "
+                  f"of the {len(common)} messages (kappa {cell('kappa between annotators', between, exp['kappa_annotators'], 2)})")
     print()
 
 

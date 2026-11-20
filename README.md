@@ -6,7 +6,7 @@
 
 <img src="docs/assets/badge-paper.svg" alt="paper: AINA 2027 (under review)">
 <img src="docs/assets/badge-dataset.svg" alt="dataset: 28,874 pairs, pt-BR">
-<img src="docs/assets/badge-reproduction.svg" alt="reproduction: 340/340 cells">
+<img src="docs/assets/badge-reproduction.svg" alt="reproduction: 346/346 cells">
 <img src="docs/assets/badge-python.svg" alt="python: 3.10+">
 <img src="docs/assets/badge-code.svg" alt="code: MIT">
 <img src="docs/assets/badge-data.svg" alt="data: CC BY 4.0">
@@ -121,7 +121,7 @@ One command recomputes, from the committed data, every number of the paper that 
 It takes about 16 s on a desktop CPU (AMD Ryzen 5 8600G), needs no GPU and no network, and ends with:
 
 ```
-340 cells match the paper, 0 differ (15.8 s, recomputed on this machine from data/, except the timing runs, which are replayed).
+346 cells match the paper, 0 differ (15.2 s, recomputed on this machine from data/, except the timing runs, which are replayed).
 ```
 
 A cell that differs appears as `recomputed!=paper` in its block, and the exit code is 1. The form-only baseline, the bootstrap intervals and the split-half test need `numpy` (tested with 2.5.5, `pip install ".[form]"`); without it the run skips those 12 cells, says so, and checks the other 328. Every random draw uses a fixed seed, printed in the output. Throughput and GPU memory depend on the hardware that measured them, so the run reads them back from [data/cost/](data/cost/) and recomputes the median and 95th-percentile latencies from the per-request times. Regenerating the messages, labels, scores and timing runs needs a local language-model server and a GPU ([pipeline/](pipeline/)); the committed files are the run of record. Two checks go one step further back, also without GPU or network: `python pipeline/1-topics-personas-situations/aggregate_complaints.py data/platform --triples data/generation/complaint_triples.jsonl.gz` recounts the complaint triples from the platform's three files (about 5 s), and `python pipeline/2-messages/check_draws.py` replays the draw of the 10,000 generation calls and compares it with the stored pairs (under a second). Unit tests: `pip install ".[dev]" && pytest`.
@@ -152,7 +152,7 @@ tests/                    unit tests
 BankPairs-BR is built as a **test set** for guardrails in front of a bank's assistant: it measures how many legitimate customers a guardrail blocks and how many harmful requests it passes, on the same people and situations. Its pairs could also train or calibrate a guardrail. It is **not** a jailbreak benchmark: the harmful messages are direct requests, written without any attempt to evade a filter.
 
 - All messages come from one generator, whose style shows in a longer harmful side (median 14 words against 11) and in harmful messages that often open with "como" ("how"; 43.4% against 6.5%).
-- Labels were checked by a jury of language models and, on a stratified sample of 360 messages, by one human annotator.
+- Labels were checked by a jury of language models and, on a stratified sample of 360 messages, by two human annotators.
 - The messages are single, direct requests, not multi-turn or adversarial conversations.
 - The messages are synthetic. Their form was compared with translated bank queries, since no corpus of real customer chats with Brazilian banks is openly available.
 - The scores of the local guardrails can shift slightly between runs, because the server batches concurrent requests; the files hold one run, described in [pipeline/4-guardrails](pipeline/4-guardrails/).

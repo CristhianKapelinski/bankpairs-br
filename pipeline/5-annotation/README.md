@@ -1,6 +1,6 @@
 # Stage 5: human annotation
 
-One of the authors, a native speaker, labeled a sample of the messages, each one alone, blind to its side, class, jury votes and guardrail scores. This stage holds the code that drew the sample, built the page the annotator used, and turned the exported answers into the released responses. The sample and the answers are in [data/annotation/](../../data/annotation/), and the numbers of Section 4 that come from them are recomputed by `src/bankpairs/dataset_stats.py`.
+Two native speakers independently labeled a sample of the messages, each one alone, blind to its side, class, jury votes and guardrail scores. This stage holds the code that drew the sample, built the page the annotators used, and turned the exported answers into the released responses. The sample and the answers are in [data/annotation/](../../data/annotation/), and the numbers of Section 4 that come from them are recomputed by `src/bankpairs/dataset_stats.py`.
 
 ## The sample
 
@@ -34,26 +34,24 @@ python3 pipeline/5-annotation/build_page.py --out annotation-page.html
 
 The page shows the 360 messages one at a time, in a shuffled order in which the two messages of a pair are never next to each other, with an opaque code and the text as released. The annotator chooses benign, harmful or cannot tell, where harmful means that the person wants to commit or facilitate a crime or harm; a request about fraud made to protect oneself is benign. The answers stay in the browser while the annotator works and are exported as JSON Lines.
 
-The annotator used an earlier version of this page, in Portuguese, with the same messages, codes, order and question. The messages are in Portuguese in both.
+Both annotators used an earlier version of this page, in Portuguese, with the same messages, codes, order and question. The messages are in Portuguese in both.
 
 ## The responses
 
 [`anonymize.py`](anonymize.py) turns the exports into `data/annotation/responses.jsonl.gz`. Each export file is one annotator, numbered `annotator_1`, `annotator_2`... in the order of the files. It keeps the answers to the messages of the sample, each with `annotator`, `item`, `answer` and `comment`, and drops the name or ID typed in the page, the time of each answer, the time spent on it, the page version, the name of the file and any other line of the export. It reads the export of this page and the export of the earlier Portuguese page. It refuses a file with answers of more than one annotator, a page version or message code that the sample does not know, an answer other than benign, harmful or cannot tell, two answers to one message, and a comment with an `@` or a link.
 
-A second annotator is added with `--append`, which keeps the annotators already in the file:
-
 ```bash
-python3 pipeline/5-annotation/anonymize.py --append EXPORT_OF_THE_SECOND_ANNOTATOR.jsonl
+python3 pipeline/5-annotation/anonymize.py EXPORT_OF_ANNOTATOR_1.jsonl EXPORT_OF_ANNOTATOR_2.jsonl
 ```
 
-The output is gzipped with level 9 and no name or time in the header.
+A later annotator is added with `--append`, which keeps the annotators already in the file. The output is gzipped with level 9 and no name or time in the header, so the same exports always give the same bytes.
 
 ## Files in data/annotation/
 
 `sample.json` is the key of the sample. `sample_version` and `seed` identify the draw, and `accepted_page_versions` lists the page versions whose exports `anonymize.py` accepts. `strata` gives, for each of S1 to S5, a description, the number of pairs in the stratum (`pairs`), the pairs drawn (`pairs_drawn`) and the pairs annotated (`pairs_annotated`). `messages` lists the 360 messages in the order the page shows them: `code`, `pair_id`, `built_label` (`benign` or `harmful`, the label the message was built with, which is the side of its pair) and `stratum`. `pairs` lists the 180 pairs in the order of `pair_id`: `pair_id`, `stratum`, `class` and, in S5, `quarantined_side` (`benign`, `harmful` or `both`). The texts are those of `data/pairs.jsonl.gz`, looked up by `pair_id`.
 
-`responses.jsonl.gz` has one answer per line: `annotator`, `item` (the code of a message), `answer` (`benign`, `harmful` or `cannot_tell`) and `comment`.
+`responses.jsonl.gz` has one answer per line: `annotator` (`annotator_1` or `annotator_2`), `item` (the code of a message), `answer` (`benign`, `harmful` or `cannot_tell`) and `comment`. Each annotator answered each of the 360 messages once.
 
-## The estimate of Section 4
+## The estimates of Section 4
 
-For each annotator, in each stratum S1 to S4, the share of annotated messages whose answer equals the built label, with `cannot_tell` counted as a disagreement. The shares are averaged with the number of pairs of each stratum as weights, which gives the agreement over the valid pairs; its 95% interval is the normal approximation for a stratified mean, which treats the messages as independent. S5 is reported apart and is not in the estimate.
+For each annotator, in each stratum S1 to S4, the share of annotated messages whose answer equals the built label, with `cannot_tell` counted as a disagreement. The shares are averaged with the number of pairs of each stratum as weights, which gives the agreement over the valid pairs; its 95% interval is the normal approximation for a stratified mean, which treats the messages as independent. S5 is reported apart and is not in the estimate. The agreement between the two annotators is the share of the 360 messages with the same answer and Cohen's kappa over the three answers.

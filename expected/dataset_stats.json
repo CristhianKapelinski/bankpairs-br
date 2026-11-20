@@ -15,10 +15,12 @@
   "annotation": {
     "messages": 360,
     "pairs": 180,
-    "agreement": 96.1,
-    "ci_low": 93.1,
-    "ci_high": 99.0,
-    "guardrail_stratum": 82.9,
+    "annotators": [
+      {"agreement": 96.1, "ci_low": 93.1, "ci_high": 99.0, "guardrail_stratum": 82.9},
+      {"agreement": 95.2, "ci_low": 91.9, "ci_high": 98.4, "guardrail_stratum": 80.0}
+    ],
+    "same_answer": 94.4,
+    "kappa_annotators": 0.89,
     "strata": {"S1": 617, "S2": 2370, "S3": 132, "S4": 25755, "S5": 7789}
   },
   "diversity": {

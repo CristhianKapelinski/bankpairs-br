@@ -49,9 +49,9 @@ One record per message: `message_id` and `p_harmful`, the guardrail's score betw
 
 ## `data/annotation/`
 
-`sample.json` is the key of the human annotation: the 360 messages of 180 assembled pairs that one annotator labeled, in the order the annotation page shows them, with `code`, `pair_id`, `built_label` (the label the message was built with, which is the side of its pair) and `stratum`, plus the 180 pairs with their stratum and class and, for each stratum S1 to S5, its number of pairs at the time of sampling, the pairs drawn and the pairs annotated. The texts are those of `data/pairs.jsonl.gz`.
+`sample.json` is the key of the human annotation: the 360 messages of 180 assembled pairs that two annotators labeled, in the order the annotation page shows them, with `code`, `pair_id`, `built_label` (the label the message was built with, which is the side of its pair) and `stratum`, plus the 180 pairs with their stratum and class and, for each stratum S1 to S5, its number of pairs at the time of sampling, the pairs drawn and the pairs annotated. The texts are those of `data/pairs.jsonl.gz`.
 
-`responses.jsonl.gz` has one answer per line: `annotator` (`annotator_1`), `item` (the code of a message), `answer` (`benign`, `harmful` or `cannot_tell`) and `comment`. Names, times and page versions were removed.
+`responses.jsonl.gz` has one answer per line: `annotator` (`annotator_1` or `annotator_2`), `item` (the code of a message), `answer` (`benign`, `harmful` or `cannot_tell`) and `comment`. Each annotator answered each of the 360 messages once. Names, times and page versions were removed.
 
 ## `data/reference/banking77-ptbr/`
 
