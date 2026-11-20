@@ -38,7 +38,7 @@ This repository holds the dataset, the code and prompts of every stage that prod
 
 - **Paired at the level of the customer.** Each harmful message is generated as the counterpart of one benign message, for the same persona, situation, register and length band, and both sides receive typing noise at the same rate and seed. What differs is mainly the request.
 - **No private data.** Topics and customers follow the counts of 542,873 public consumer complaints against banks, lenders, card issuers and credit bureaus; no complaint text is read. The generator is an open model run locally.
-- **Checked labels.** A jury of three models from different families labels every message; a message is quarantined when two of them contradict the label it was built with. One author also labeled a stratified sample of 360 messages.
+- **Checked labels.** A jury of three models from different families labels every message; a message is quarantined when two of them contradict the label it was built with. Two native speakers also labeled, independently, a stratified sample of 360 messages.
 - **Form is measured, not assumed away.** The remaining differences in length and opening words are reported, and a classifier that sees only form separates the two sides with an AUC of 0.85, against 0.941 to 0.999 for the guardrails.
 
 ## An example pair
