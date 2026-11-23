@@ -53,7 +53,7 @@ def _complaints(triples: list[dict], topics: list[dict], exp: dict, cell: Cell) 
     calls = [t["calls"] for t in triple_topics]
     print(f"  situation-writing calls per triple: at least {cell('calls min', min(calls), exp['calls_min'], 0)}, at most "
           f"{cell('calls max', max(calls), exp['calls_max'], 0)}; {cell('topics at cap', sum(c == CALL_CAP for c in calls), exp['topics_at_cap'], 0)} "
-          f"topic reaches the cap ({sum(c == 1 for c in calls)} sit at one call)")
+          f"topic reaches the cap ({cell('topics at floor', sum(c == 1 for c in calls), exp['topics_at_floor'], 0)} sit at one call)")
     ranked = sorted((t["complaints"] for t in frequent), reverse=True)
     print("  before the cap the formula gives the two largest topics " + " and ".join(str(round(CALL_BUDGET * v / covered)) for v in ranked[:2]) + " calls")
     by_key = {(t["subject"], t["group"], t["problem"]): t["complaints"] for t in triples}

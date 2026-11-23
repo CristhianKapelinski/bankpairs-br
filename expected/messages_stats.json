@@ -15,6 +15,7 @@
   "register_from_persona_kept_pct": 59.6,
   "counterpart_records": 45476,
   "counterparts_refused": 5,
+  "first_two_words_one_in": 2,
   "assembled_pairs": 36663,
   "rules": {
     "no_counterpart": 5,

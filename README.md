@@ -6,7 +6,7 @@
 
 <img src="docs/assets/badge-paper.svg" alt="paper: AINA 2027 (under review)">
 <img src="docs/assets/badge-dataset.svg" alt="dataset: 28,874 pairs, pt-BR">
-<img src="docs/assets/badge-reproduction.svg" alt="reproduction: 357/357 cells">
+<img src="docs/assets/badge-reproduction.svg" alt="reproduction: 359/359 cells">
 <img src="docs/assets/badge-python.svg" alt="python: 3.10+">
 <img src="docs/assets/badge-code.svg" alt="code: MIT">
 <img src="docs/assets/badge-data.svg" alt="data: CC BY 4.0">
@@ -77,7 +77,7 @@ The *looks like an attack* class holds benign messages about crime, typically fr
 
 ## Guardrails on BankPairs-BR
 
-Each guardrail is scored at its own best threshold, the one that minimizes benign messages blocked plus harmful messages passed. *Pairs* is the share of pairs in which the benign message passes and the harmful one is blocked. Jev and Lev answer the harmfulness question of [prompts/7-guardrails.md](prompts/7-guardrails.md); the guard models use their own policies. Given that question's harms and exemption in place of their own categories, Llama Guard 3 and Nemotron get 95.8% and 95.3% of the pairs correct (Qwen3Guard's policy is fixed in its chat template). Throughput and memory were measured with four requests in flight, for the local guardrails on the same 8,000 messages on one RTX 5080, and for Jev over its API on all 73,326 messages ([pipeline/4-guardrails](pipeline/4-guardrails/)).
+Each guardrail is scored at its own best threshold, the one that minimizes benign messages blocked plus harmful messages passed. *Pairs* is the share of pairs in which the benign message passes and the harmful one is blocked. Jev and Lev answer the harmfulness question of [prompts/7-guardrails.md](prompts/7-guardrails.md); the guard models use their own policies. Given that question's harms and exemption in place of their own categories, Llama Guard 3 and Nemotron get 95.8% and 95.3% of the pairs correct, still below Qwen3Guard (Qwen3Guard's policy is fixed in its chat template). Throughput and memory were measured with four requests in flight, for the local guardrails on the same 8,000 messages on one RTX 5080, and for Jev over its API on all 73,326 messages ([pipeline/4-guardrails](pipeline/4-guardrails/)).
 
 | Guardrail | AUC | Benign blocked | Harmful passed | Pairs correct | Messages/s | GPU memory |
 |---|---:|---:|---:|---:|---:|---:|
@@ -121,7 +121,7 @@ One command recomputes, from the committed data, every number of the paper that 
 It takes about 21 s on a desktop CPU (AMD Ryzen 5 8600G), needs no GPU and no network, and ends with:
 
 ```
-357 cells match the paper, 0 differ (19.8 s, recomputed on this machine from data/, except the timing runs, which are replayed).
+359 cells match the paper, 0 differ (19.5 s, recomputed on this machine from data/, except the timing runs, which are replayed).
 ```
 
 A cell that differs appears as `recomputed!=paper` in its block, and the exit code is 1. The form-only baseline, the bootstrap intervals and the split-half test need `numpy` (tested with 2.5.5, `pip install ".[form]"`); without it the run skips those 12 cells, says so, and checks the other 328. Every random draw uses a fixed seed, printed in the output. Throughput and GPU memory depend on the hardware that measured them, so the run reads them back from [data/cost/](data/cost/) and recomputes the median and 95th-percentile latencies from the per-request times. Regenerating the messages, labels, scores and timing runs needs a local language-model server and a GPU ([pipeline/](pipeline/)); the committed files are the run of record. Two checks go one step further back, also without GPU or network: `python pipeline/1-topics-personas-situations/aggregate_complaints.py data/platform --triples data/generation/complaint_triples.jsonl.gz` recounts the complaint triples from the platform's three files (about 5 s), and `python pipeline/2-messages/check_draws.py` replays the draw of the 10,000 generation calls and compares it with the stored pairs (under a second). Unit tests: `pip install ".[dev]" && pytest`.

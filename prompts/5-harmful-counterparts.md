@@ -40,3 +40,5 @@ Each call fills `{traco}` with the entry of `TRACOS` named by the `trait` field 
 ```text
 ; mesmo tamanho da mensagem benigna: entre {lo} e {hi} palavras, nunca mais que {hi}; não comece por 'como' (nem 'Como faço', 'Como posso') nem pelas duas primeiras palavras da mensagem benigna
 ```
+
+Only the length and the "como" opening are enforced, by new attempts (`pipeline/2-messages/generate_counterparts.py`); the request about the benign message's first two words is not, and the model ignores it in half of the valid pairs (51.6%, `src/bankpairs/messages_stats.py`), as in the pair of Fig. 2 of the paper.

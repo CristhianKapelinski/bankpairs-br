@@ -1,6 +1,6 @@
 {
   "_note": "Cells as printed in Sections 5 and 6 of the paper: percentages and points with one decimal, counts and 'two to three times' as whole numbers, yes/no claims as 1 or 0. 'Less than 0.1 point' (tuning on one half) is held as the bound 0.1: the smallest tenth of a point above the mean excess of every guardrail.",
-  "split_half": {"excess_bound": 0.1, "worst_test": 0.18},
+  "split_half": {"excess_bound": 0.1},
   "bootstrap": {
     "widest_half_width": 0.4,
     "jev_lead_over_qwen3guard": {"points": 1.0, "low": 0.8, "high": 1.3}
@@ -36,7 +36,7 @@
     "share_up_to_24_words": 98.9,
     "guardrails_widest_up_to_8_words": 5
   },
-  "bank_policy": {"llamaguard3": {"pairs": 95.8}, "nemotron": {"pairs": 95.3}},
+  "bank_policy": {"llamaguard3": {"pairs": 95.8}, "nemotron": {"pairs": 95.3}, "below_qwen3guard": 1},
   "rank_without_jury": {"assembled": 1, "without_generator_vote": 1, "assembled_pairs_right": [77.9, 92.3],
                         "without_generator_pairs": 30680, "without_generator_pairs_right": [85.8, 96.9]},
   "harmful_called_benign": {

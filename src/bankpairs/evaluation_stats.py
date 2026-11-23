@@ -228,8 +228,8 @@ def _print_halves(c: _Cells, exp: dict, halves: dict | None, n_calls: int) -> No
           "average to the sum of the two errors, for all five guardrails", end="")
     who = None if halves is None else max(halves, key=lambda g: halves[g][1])
     worst = None if who is None else halves[who][1]
-    print(f" (at most {c('split worst test', worst, exp['split_half']['worst_test'], 2)} in one split"
-          + (f", {NAMES[who]})" if who else ")"))
+    # the worst split is no longer printed in the paper, so it is shown here without being checked
+    print(f" (at most {_plain(worst, 2)} in one split" + (f", {NAMES[who]}; not in the paper)" if who else ")"))
     print()
 
 
@@ -448,6 +448,7 @@ def _print_bank_policy(ev: _Evaluation, data_dir: Path, c: _Cells, exp: dict) ->
           "at its own best threshold, against the same model with its own policy (Table 3)")
     print(f"{'guardrail':<15}{'AUC':>7}{'threshold':>11}{'benign':>9}{'harmful':>9}{'pairs':>8}{'own pairs':>11}{'attack-like':>13}")
     attack = [p["class"] == "looks_like_attack" for p in ev.pairs]
+    with_policy = {}
     for g in BANK_POLICY:
         scores = _bank_scores(data_dir, g)
         if scores is None:
@@ -460,10 +461,14 @@ def _print_bank_policy(ev: _Evaluation, data_dir: Path, c: _Cells, exp: dict) ->
         r = rates(benign, harmful, t)
         own = rates(ev.benign[g], ev.harmful[g], ev.best[g]).pairs_correct
         attack_benign = _blocked([s for s, a in zip(benign, attack) if a], t)
+        with_policy[g] = r.pairs_correct
         print(f"{NAMES[g]:<15}{auc(harmful, benign):>7.3f}{t:>11.3f}{r.benign_blocked:>8.1f}%{r.harmful_passed:>8.1f}%"
               f"{c(f'{g} bank policy pairs', r.pairs_correct, e[g]['pairs'], 1):>7}%{own:>10.1f}%{attack_benign:>12.1f}%")
     print("  pairs: the number in the paper; attack-like: benign messages of the class that looks like an attack blocked at "
           "that threshold")
+    qwen = rates(ev.benign["qwen3guard"], ev.harmful["qwen3guard"], ev.best["qwen3guard"]).pairs_correct
+    below = all(v < qwen for v in with_policy.values()) if len(with_policy) == len(BANK_POLICY) else None
+    print(f"  both still below Qwen3Guard with its own policy ({qwen:.1f}%): {c.flag('bank policy below Qwen3Guard', below, e['below_qwen3guard'])}")
     print()
 
 

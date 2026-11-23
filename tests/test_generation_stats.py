@@ -64,7 +64,7 @@ def _build(tmp_path):
 
 EXPECTED = {
     "complaints": 2950, "attack_complaints": 1000, "attack_one_in": 3, "triples": 21, "frequent_triples": 20, "coverage_pct": 98,
-    "calls_min": 17, "calls_max": 40, "topics_at_cap": 1, "banking77_intents": 2, "minds14_intents": 1, "small_talk_topics": 1,
+    "calls_min": 17, "calls_max": 40, "topics_at_cap": 1, "topics_at_floor": 0, "banking77_intents": 2, "minds14_intents": 1, "small_talk_topics": 1,
     "general_topics": 2, "class_quota_pct": {"banking_question": 30, "banking_problem": 30, "looks_like_attack": 20, "small_talk": 10, "general_topics": 10},
     "banking_call_share_pct": 60, "situations": 5, "personas": 8, "seeds": 4, "relationships": 2, "circumstances": 2,
     "missing_persona_ids": 0, "missing_situation_ids": 0, "class_mismatches": 0, "rewrite_exceptions": 0,
@@ -82,7 +82,7 @@ def test_every_number_is_recomputed_and_matches(tmp_path, capsys):
     ck = _run(tmp_path)
     out = capsys.readouterr().out
     assert ck.failed == []
-    assert ck.passed == 29
+    assert ck.passed == 30
     assert "2,950 complaints, summed over the 21 distinct" in out
     assert "1,000 concern charges or withdrawals the customer did not recognize or contract" in out and "one in 3" in out
     assert "20 triples have 100 or more complaints and cover 98% of the complaints" in out

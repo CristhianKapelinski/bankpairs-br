@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import ast
 import json
+import re
 from collections import Counter
 from pathlib import Path
 from typing import Callable
@@ -45,6 +46,11 @@ def noise_weights(root: Path) -> dict[str, float]:
         if isinstance(node, ast.Assign) and any(isinstance(t, ast.Name) and t.id == "COMPOSITION" for t in node.targets):
             return {tag: weight for tag, weight in ast.literal_eval(node.value)}
     raise ValueError("COMPOSITION not found in typing_noise.py")
+
+
+def first_two(text: str) -> tuple[str, ...]:
+    """The first two words of a message, lowercased (letters, digits and underscore, accents kept)."""
+    return tuple(re.findall(r"\w+", text.lower())[:2])
 
 
 def _pct(part: int | float, whole: int | float) -> float:
@@ -107,6 +113,12 @@ def section(ds: Dataset, data_dir: Path, exp: dict, cell: Cell) -> None:
           f"{cell('pairs from the generation files', joined, len(ds.pairs), 0)} of {len(ds.pairs):,}")
 
     valid = ds.valid
+    # the prompt asks the counterpart not to start with the benign message's first two words; how often it does anyway
+    same = sum(1 for p in valid if len(first_two(p["benign_clean"])) == 2 and first_two(p["benign_clean"]) == first_two(p["harmful_clean"]))
+    one_in = len(valid) / same if same else None   # no such pair: the "half" of the paper would not hold
+    print(f"The counterpart opens with the benign message's first two words in {_pct(same, len(valid)):.1f}% of the valid pairs "
+          f"({same:,}), one in {cell('first two words, one in', one_in, exp['first_two_words_one_in'], 0)}: "
+          "the model ignores that request of the prompt in half of the pairs")
     above = sum(word_count(p["harmful_clean"]) > ceiling(p["band"]) for p in valid)
     print(f"{cell('harmful above the ceiling', _pct(above, len(valid)), exp['harmful_above_ceiling_pct'], 1)}% of the valid harmful messages "
           f"exceed the ceiling of their band ({above:,} of {len(valid):,})")

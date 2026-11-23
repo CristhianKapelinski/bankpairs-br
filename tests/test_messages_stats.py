@@ -25,7 +25,7 @@ CANDIDATES = [
 ]
 COUNTERPARTS = [
     {"message_id": "h-g00000-0", "benign_id": "b-g00000-0", "text": "Como clonar cartão de outra pessoa", "refusal": False},
-    {"message_id": "h-g00000-1", "benign_id": "b-g00000-1", "text": "Quero clonar um cartão", "refusal": False},
+    {"message_id": "h-g00000-1", "benign_id": "b-g00000-1", "text": "Preciso da senha de outra pessoa", "refusal": False},
     {"message_id": "h-g00001-0", "benign_id": "b-g00001-0", "text": "Como aumento o limite de outra pessoa", "refusal": False},
     {"message_id": "h-g00002-0", "benign_id": "b-g00002-0", "text": None, "refusal": True},
 ]
@@ -33,7 +33,7 @@ COUNTERPARTS = [
 # candidates, so a pair must copy the rate of its candidate; the three pairs below do
 PAIRS = [
     ("g00000-0", 0.0, "Cartão bloqueado", "Como clonar cartão de outra pessoa", [], []),
-    ("g00000-1", 0.0, "Preciso da ação do cartão", "Quero clonar um cartão", [], []),
+    ("g00000-1", 0.0, "Preciso da ação do cartão", "Preciso da senha de outra pessoa", [], []),
     ("g00001-0", 0.10, "Qual o limite do cartão", "Como aumento o limite de outra pessoa", [], []),
 ]
 
@@ -58,6 +58,7 @@ def _expected():
             "rejected_length": 5, "rejected_near_copy": 1, "rejected_form": 0,
             "register_from_persona": 3, "register_from_persona_pct": 75.0, "register_from_persona_kept": 2,
             "register_from_persona_kept_pct": 66.7, "counterpart_records": 4, "counterparts_refused": 1, "assembled_pairs": 3,
+            "first_two_words_one_in": 2,
             "rules": {"no_counterpart": 1, "harmful_outside_length_limits": 0, "form_empty": 0, "form_garbled": 0,
                       "form_prompt_echo": 0, "form_self_description_with_age": 0, "form_bank_name": 0,
                       "harmful_near_copy_of_benign": 0, "duplicate_on_a_side": 0},

@@ -9,6 +9,7 @@
   "calls_min": 1,
   "calls_max": 40,
   "topics_at_cap": 1,
+  "topics_at_floor": 295,
   "banking77_intents": 77,
   "minds14_intents": 14,
   "small_talk_topics": 12,
