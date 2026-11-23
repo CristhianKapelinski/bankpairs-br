@@ -4,7 +4,7 @@ This stage turns the personas and situations of stage 1 into benign messages, wr
 
 ## Requirements
 
-Ollama serving `qwen3:14b` for the two generation scripts; the tag is the one the run used, and the image digest was not recorded. The sampling options are in the scripts: temperature 1.0 and nucleus sampling 0.99 for the benign messages, temperature 0.8 for the counterparts, thinking off. The model is not seeded, so a new run does not return the same messages. The two generation scripts use only the standard library of Python 3.10 or newer.
+Ollama serving `qwen3:14b` for the two generation scripts; the tag is the one the run used, and the image digest was not recorded. The sampling options are in the scripts: temperature 1.0 and nucleus sampling 0.99 for the benign messages, temperature 0.8 for the counterparts, thinking off. The options the scripts do not set come from the model's defaults in Ollama's library (`ollama show qwen3:14b --parameters`: top-k 20, top-p 0.95, repeat penalty 1), so both sides sample with top-k 20 and the counterparts with nucleus 0.95. The model is not seeded, so a new run does not return the same messages. The two generation scripts use only the standard library of Python 3.10 or newer.
 
 MulTypo 0.1.1 (`pip install multypo==0.1.1`, which also installs `stanza` and with it PyTorch) for the keyboard errors of `typing_noise.py`, which `build_pairs.py` imports. `langdetect` 1.0.9 is optional for `check_rules.py`.
 
