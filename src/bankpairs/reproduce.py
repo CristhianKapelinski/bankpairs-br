@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import importlib
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -231,6 +232,25 @@ def form_and_como(ds: Dataset, exp: dict, ck: Checker) -> None:
     print()
 
 
+def readme_count_differences(readme: str, total: int, skipped: int) -> list[str]:
+    """Where the README states a cell count that this run does not have: the badge and the sample output give the total,
+    and the sentence on numpy gives the cells skipped without it and the rest; a run without numpy also checks that number.
+    The README once said 12 and 328 when the run had 351 cells, and nothing caught it."""
+    out = []
+    for pattern, what in ((r"reproduction: (\d+)/(\d+) cells", "badge"), (r"(?m)^(\d+) cells match the paper", "sample output")):
+        for m in re.finditer(pattern, readme):
+            if any(int(n) != total for n in m.groups()):
+                out.append(f"README {what} says {m.group(0)!r}, the run has {total} cells")
+    m = re.search(r"skips those (\d+) cells, says so, and checks the other (\d+)", readme)
+    if m:
+        k, rest = int(m.group(1)), int(m.group(2))
+        if k + rest != total:
+            out.append(f"README says {k} skipped and {rest} checked without numpy, which is not the {total} cells of the run")
+        if skipped and k != skipped:
+            out.append(f"README says {k} cells are skipped without numpy, this run skipped {skipped}")
+    return out
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--data", type=Path, default=Path("data"))
@@ -260,6 +280,9 @@ def main(argv: list[str] | None = None) -> int:
           "messages at its best threshold; every guardrail passes its highest share of harmful messages among those of 1-3 words.")
     print()
     run_sections(SECTIONS_AFTER, args.expected.parent, ds, args.data, ck)
+    readme = args.expected.resolve().parent.parent / "README.md"
+    if readme.exists():
+        ck.failed += readme_count_differences(readme.read_text(encoding="utf-8"), ck.passed + ck.skipped + len(ck.failed), ck.skipped)
     skipped = f", {ck.skipped} skipped" if ck.skipped else ""
     print(f"{ck.passed} cells match the paper, {len(ck.failed)} differ{skipped} ({time.time() - start:.1f} s, "
           "recomputed on this machine from data/, except the timing runs, which are replayed).")
