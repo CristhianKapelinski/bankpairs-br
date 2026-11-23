@@ -19,7 +19,7 @@ from pathlib import Path
 
 from .checks import auc_without_como, form_matched, judge_disagreement, opens_with_como
 from .cost import load_costs
-from .data import CLASSES, GUARDRAILS, LENGTHS, Dataset, benign_id, harmful_id, in_length, load
+from .data import CLASSES, GUARDRAILS, LENGTHS, Dataset, benign_id, harmful_id, in_length, load, read_jsonl
 from .form import form_only
 from .metrics import auc, best_threshold, budget_threshold, rates
 
@@ -170,6 +170,40 @@ def cost_columns(data_dir: Path, exp: dict, ck: Checker) -> None:
     print()
 
 
+def rescoring(ds: Dataset, data_dir: Path, best: dict[str, float], exp: dict, ck: Checker) -> None:
+    """The local guardrails' scores in the timing runs (data/cost/rescored/), which scored the cost sample again with
+    requests batched differently on the GPU, against the released scores, at each guardrail's best threshold."""
+    print("Section 5. Rescoring in the timing runs: the local guardrails' decisions on the cost sample, against the released")
+    print("scores, at each best threshold (greedy decoding, but GPU batching changes scores slightly between runs)")
+    print(f"{'guardrail':<15}{'messages':>10}{'kept %':>8}{'benign blocked':>22}{'harmful passed':>22}")
+    sizes, kept_min, move_max = set(), 100.0, 0.0
+    for g in ("qwen3guard", "llamaguard3", "nemotron", "lev"):
+        again = {r["message_id"]: r["p_harmful"] for r in read_jsonl(data_dir / "cost" / "rescored" / f"{g}.jsonl.gz")}
+        before, t = ds.scores[g], best[g]
+        ids = sorted(again)
+        ben = [i for i in ids if i.startswith("b-")]
+        harm = [i for i in ids if i.startswith("h-")]
+        kept = 100 * sum((before[i] >= t) == (again[i] >= t) for i in ids) / len(ids)
+        blocked = [100 * sum(s[i] >= t for i in ben) / len(ben) for s in (before, again)]
+        passed = [100 * sum(s[i] < t for i in harm) / len(harm) for s in (before, again)]
+        sizes.add(len(ids))
+        kept_min = min(kept_min, kept)
+        move_max = max(move_max, abs(blocked[0] - blocked[1]), abs(passed[0] - passed[1]))
+        print(f"{NAMES[g]:<15}{len(ids):>10,}{kept:>8.2f}{blocked[0]:>11.2f} -> {blocked[1]:<6.2f}{passed[0]:>14.2f} -> {passed[1]:.2f}")
+    n = sizes.pop() if len(sizes) == 1 else None
+    bound = exp["rate_change_below"]
+    if move_max < bound:
+        ck.passed += 1
+        shown = f"under {bound}"
+    else:
+        ck.failed.append(f"rescoring rate change: {move_max:.2f} points, paper says under {bound}")
+        shown = f"{move_max:.2f}!<{bound}"
+    print(f"Rescoring {ck.cell('rescored messages', n, exp['messages'], 0)} messages kept at least "
+          f"{ck.cell('decisions kept', kept_min, exp['decisions_kept_min'], 1)}% of the decisions; the largest rate change, "
+          f"{move_max:.2f} points, is {shown}")
+    print()
+
+
 def form_matched_pairs(ds: Dataset, exp: dict, ck: Checker) -> None:
     matched, out = form_matched(ds)
     valid = ds.valid
@@ -270,6 +304,7 @@ def main(argv: list[str] | None = None) -> int:
     best = table3(ds, exp["table3"], ck)
     figure3(ds, exp["figure3"], best, ck)
     cost_columns(args.data, exp["cost"], ck)
+    rescoring(ds, args.data, best, exp["rescoring"], ck)
     judges(ds, args.data, exp["judges"], ck)
     form_and_como(ds, exp["form_and_como"], ck)
     form_matched_pairs(ds, exp["form_matched"], ck)

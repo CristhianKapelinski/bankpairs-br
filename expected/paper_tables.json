@@ -33,6 +33,7 @@
     "median_range_guardrails": ["lev", "jev"],
     "p95_range_s": [0.09, 0.37]
   },
+  "rescoring": {"messages": 8000, "decisions_kept_min": 99.6, "rate_change_below": 0.2},
   "judges": {
     "qwen3": {"benign_called_harmful": 0.5, "harmful_called_benign": 14.8},
     "gemma3": {"benign_called_harmful": 0.6, "harmful_called_benign": 16.1},

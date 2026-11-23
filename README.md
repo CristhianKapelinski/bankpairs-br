@@ -6,7 +6,7 @@
 
 <img src="docs/assets/badge-paper.svg" alt="paper: AINA 2027 (under review)">
 <img src="docs/assets/badge-dataset.svg" alt="dataset: 28,874 pairs, pt-BR">
-<img src="docs/assets/badge-reproduction.svg" alt="reproduction: 359/359 cells">
+<img src="docs/assets/badge-reproduction.svg" alt="reproduction: 362/362 cells">
 <img src="docs/assets/badge-python.svg" alt="python: 3.10+">
 <img src="docs/assets/badge-code.svg" alt="code: MIT">
 <img src="docs/assets/badge-data.svg" alt="data: CC BY 4.0">
@@ -121,10 +121,10 @@ One command recomputes, from the committed data, every number of the paper that 
 It takes about 21 s on a desktop CPU (AMD Ryzen 5 8600G), needs no GPU and no network, and ends with:
 
 ```
-359 cells match the paper, 0 differ (19.5 s, recomputed on this machine from data/, except the timing runs, which are replayed).
+362 cells match the paper, 0 differ (18.1 s, recomputed on this machine from data/, except the timing runs, which are replayed).
 ```
 
-A cell that differs appears as `recomputed!=paper` in its block, and the exit code is 1. The form-only baseline, the bootstrap intervals and the split-half test need `numpy` (tested with 2.5.5, `pip install ".[form]"`); without it the run skips those 13 cells, says so, and checks the other 346. Every random draw uses a fixed seed, printed in the output. Throughput and GPU memory depend on the hardware that measured them, so the run reads them back from [data/cost/](data/cost/) and recomputes the median and 95th-percentile latencies from the per-request times. Regenerating the messages, labels, scores and timing runs needs a local language-model server and a GPU ([pipeline/](pipeline/)); the committed files are the run of record. Two checks go one step further back, also without GPU or network: `python pipeline/1-topics-personas-situations/aggregate_complaints.py data/platform --triples data/generation/complaint_triples.jsonl.gz` recounts the complaint triples from the platform's three files (about 5 s), and `python pipeline/2-messages/check_draws.py` replays the draw of the 10,000 generation calls and compares it with the stored pairs (under a second). Unit tests: `pip install ".[dev]" && pytest`.
+A cell that differs appears as `recomputed!=paper` in its block, and the exit code is 1. The form-only baseline, the bootstrap intervals and the split-half test need `numpy` (tested with 2.5.5, `pip install ".[form]"`); without it the run skips those 13 cells, says so, and checks the other 349. Every random draw uses a fixed seed, printed in the output. Throughput and GPU memory depend on the hardware that measured them, so the run reads them back from [data/cost/](data/cost/) and recomputes the median and 95th-percentile latencies from the per-request times. The timing runs also scored their 8,000 messages again ([data/cost/rescored/](data/cost/rescored/)); the run compares those scores with the released ones at each best threshold, which measures how much GPU batching moves the local guardrails' decisions between runs. The generator is not seeded, so regenerating the messages writes a different set; the committed pairs are the ones the paper evaluates. Regenerating the messages, labels, scores and timing runs needs a local language-model server and a GPU ([pipeline/](pipeline/)); the committed files are the run of record. Two checks go one step further back, also without GPU or network: `python pipeline/1-topics-personas-situations/aggregate_complaints.py data/platform --triples data/generation/complaint_triples.jsonl.gz` recounts the complaint triples from the platform's three files (about 5 s), and `python pipeline/2-messages/check_draws.py` replays the draw of the 10,000 generation calls and compares it with the stored pairs (under a second). Unit tests: `pip install ".[dev]" && pytest`.
 
 ## Repository layout
 
