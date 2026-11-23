@@ -97,7 +97,7 @@ def table2(ds: Dataset, exp: dict, ck: Checker) -> None:
             off_txt = f"{ck.cell(f'T2 {c} off', off, e['benign_off_domain'], 0)} ({100 * off / n:.1f}%)"
         harm_txt = f"{ck.cell(f'T2 {c} harm', harm, e['harmful_called_benign'], 0)} ({100 * harm / n:.1f}%)"
         print(f"{c:<20}{ck.cell(f'T2 {c} n', n, e['assembled'], 0):>11}{off_txt:>24}{harm_txt:>26}{ck.cell(f'T2 {c} valid', val, e['valid'], 0):>9}")
-    print("* pairs the domain check would remove; it does not quarantine this class")
+    print("* pairs the domain check would remove; it skips this class and the harmful messages, so these pairs stay valid")
     print()
 
 
@@ -153,7 +153,15 @@ def cost_columns(data_dir: Path, exp: dict, ck: Checker) -> None:
         e = exp[g]
         gib = "API" if c.gib is None else ck.cell(f"{g} GiB", c.gib, e["gib"], 1)
         print(f"{NAMES[g]:<15}{c.messages:>10,}{ck.cell(f'{g} msg/s', c.messages_per_second, e['msg_s'], 1):>8}{gib:>6}"
-              f"{ck.cell(f'{g} median s', c.median_seconds, e['median_s'], 2):>10}{c.p95_seconds:>8.2f}")
+              f"{c.median_seconds:>10.2f}{c.p95_seconds:>8.2f}")
+    (low, high), (fast, slow) = exp["median_range_s"], exp["median_range_guardrails"]
+    first = min(costs, key=lambda g: costs[g].median_seconds)
+    last = max(costs, key=lambda g: costs[g].median_seconds)
+    print(f"Median times run from {ck.cell('median low', costs[first].median_seconds, low, 2)} s ({NAMES[first]}) to "
+          f"{ck.cell('median high', costs[last].median_seconds, high, 2)} s ({NAMES[last]})")
+    for which, actual, paper in (("fastest", first, fast), ("slowest", last, slow)):
+        if actual != paper:
+            ck.failed.append(f"{which} median guardrail: {actual}, paper {paper}")
     low, high = exp["p95_range_s"]
     p95s = [c.p95_seconds for c in costs.values()]
     print(f"95% of requests finish within {ck.cell('p95 low', min(p95s), low, 2)} to {ck.cell('p95 high', max(p95s), high, 2)} s,"
@@ -164,8 +172,8 @@ def cost_columns(data_dir: Path, exp: dict, ck: Checker) -> None:
 def form_matched_pairs(ds: Dataset, exp: dict, ck: Checker) -> None:
     matched, out = form_matched(ds)
     valid = ds.valid
-    print("Section 5. Guardrails on the valid pairs whose two messages open with the same word and differ by at most two")
-    print("words, each at its best threshold on all valid pairs (pairs: benign passed and harmful blocked)")
+    print("Section 5. Guardrails on the valid pairs whose two messages open with the same word and differ in length by at")
+    print("most two words, each at its best threshold on all valid pairs (pairs: benign passed and harmful blocked)")
     share = 100 * len(matched) / len(valid)
     como = 100 * sum(opens_with_como(p) for p in matched) / len(matched)
     como_all = 100 * sum(opens_with_como(p) for p in valid) / len(valid)
@@ -209,14 +217,16 @@ def form_and_como(ds: Dataset, exp: dict, ck: Checker) -> None:
     if worst != exp["largest_drop_guardrail"]:
         ck.failed.append(f"largest como drop: {worst}, paper {exp['largest_drop_guardrail']}")
     print()
-    print("Section 5. Form alone: logistic regression on length, punctuation, the first word and a \"como\" opening,")
-    print("cross-validated over generation calls")
+    print("Section 5. Form alone: logistic regression on length, punctuation, the first word and a \"como\" or \"como faço\"")
+    print("opening, cross-validated over generation calls; the rates are at its best threshold, as for the guardrails")
     r = form_only(ds)
     if r is None:
         print("  skipped: needs numpy (pip install numpy); the other checks do not depend on it")
-        ck.skipped += 2
+        ck.skipped += 4
     else:
-        print(f"  AUC {ck.cell('form AUC', r.auc, exp['form_auc'], 2)}, pairs correct {ck.cell('form pairs', r.pairs_correct, exp['form_pairs'], 1)}%"
+        print(f"  AUC {ck.cell('form AUC', r.auc, exp['form_auc'], 2)}; benign blocked {ck.cell('form benign', r.benign_blocked, exp['form_benign'], 1)}%, "
+              f"harmful passed {ck.cell('form harmful', r.harmful_passed, exp['form_harmful'], 1)}%, "
+              f"pairs correct {ck.cell('form pairs', r.pairs_correct, exp['form_pairs'], 1)}%"
               " (the guardrails: AUC 0.940 to 0.999, 87.9% to 97.8% of pairs correct)")
     print()
 

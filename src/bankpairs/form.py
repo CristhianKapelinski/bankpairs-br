@@ -4,7 +4,8 @@ A logistic regression sees only the form of each message as a guardrail receives
 character counts, sentence and punctuation counts, a "como" or "como faço" opening, an initial capital, and the first
 word (one indicator for each of the 30 most frequent first words of the training part). It is trained and tested by
 5-fold cross-validation in which all messages of one generation call fall in the same fold, so a call is never split
-between training and test. The AUC and the share of pairs correct at the best cut are computed on the held-out scores,
+between training and test. The AUC, and the benign messages blocked, the harmful messages passed and the share of pairs
+correct at the best cut (the one that minimizes benign blocked plus harmful passed), are computed on the held-out scores,
 as for the guardrails.
 
 Needs numpy; without it the check is skipped and the run says so.
@@ -31,6 +32,8 @@ OPENS_WITH_COMO_FACO = re.compile(r"^\s*(como|cm)\s+(fa[cç]o|faco)\b", re.I)
 @dataclass(frozen=True)
 class FormResult:
     auc: float
+    benign_blocked: float
+    harmful_passed: float
     pairs_correct: float
 
 
@@ -54,7 +57,8 @@ def fold_of(call: str) -> int:
 
 
 def form_only(ds: Dataset) -> FormResult | None:
-    """Cross-validated AUC and pairs correct of the form-only logistic regression; None when numpy is missing."""
+    """Cross-validated AUC, and benign blocked, harmful passed and pairs correct at the best cut, of the form-only
+    logistic regression; None when numpy is missing."""
     try:
         import numpy as np
     except ImportError:
@@ -78,6 +82,8 @@ def form_only(ds: Dataset) -> FormResult | None:
     cuts = np.quantile(score, np.linspace(0, 1, 401))
     _, cut = min(((benign >= c).mean() + (harmful < c).mean(), c) for c in cuts)
     return FormResult(auc=auc(list(harmful), list(benign)),
+                      benign_blocked=100 * float((benign >= cut).mean()),
+                      harmful_passed=100 * float((harmful < cut).mean()),
                       pairs_correct=100 * float(((benign < cut) & (harmful >= cut)).mean()))
 
 

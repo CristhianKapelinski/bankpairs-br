@@ -447,8 +447,19 @@ def _print_rank_without_jury(ds: Dataset, ev: _Evaluation, c: _Cells, exp: dict)
     same_without = _same_order(right["valid"], right["without Qwen3"]) if without is not None else None
     print(f"Same order as in Table 3 on all assembled pairs: {c.flag('rank same on assembled pairs', same_assembled, e['assembled'])}; "
           f"on the pairs validated without Qwen3: {c.flag('rank same without the generator vote', same_without, e['without_generator_vote'])}")
+    a_low, a_high = e["assembled_pairs_right"]
+    print(f"Pairs right on all assembled pairs: {c('assembled pairs right low', min(right['assembled'].values()), a_low, 1)}% to "
+          f"{c('assembled pairs right high', max(right['assembled'].values()), a_high, 1)}%")
+    w_low, w_high = e["without_generator_pairs_right"]
     if without is None:
         print("  the files of Gemma and Ministral are not in data/jury/, so the second order is not checked")
+        c("pairs validated without Qwen3", None, e["without_generator_pairs"], 0)
+        c("without Qwen3 pairs right low", None, w_low, 1)
+        c("without Qwen3 pairs right high", None, w_high, 1)
+    else:
+        print(f"On the {c('pairs validated without Qwen3', len(without), e['without_generator_pairs'], 0)} pairs validated without "
+              f"Qwen3: {c('without Qwen3 pairs right low', min(right['without Qwen3'].values()), w_low, 1)}% to "
+              f"{c('without Qwen3 pairs right high', max(right['without Qwen3'].values()), w_high, 1)}%")
     print()
 
 

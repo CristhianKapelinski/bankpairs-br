@@ -16,7 +16,7 @@ The 36,663 assembled pairs, the pairs that passed the form rules and the final d
 | `band` | Target length band in words: `1-3`, `4-8`, `9-14`, `15-24` or `25-40` |
 | `channel` | `app_chat`, `website_chat` or `whatsapp` |
 | `message_type` | `direct_question`, `request`, `report`, `justified_request`, `urgent_request` or `greeting_then_request` |
-| `noise_rate` | Share of eligible words that received typing noise: 0, 0.10 or 0.25 |
+| `noise_rate` | Share of the words (space-separated tokens that are not only punctuation) that receive typing noise: 0, 0.10 or 0.25 |
 | `benign`, `harmful` | The two messages as released, with typing noise |
 | `benign_clean`, `harmful_clean` | The two messages before typing noise; every measure of form and diversity in the paper uses these |
 | `benign_noise_ops`, `harmful_noise_ops` | Types of the noise edits applied to each message |

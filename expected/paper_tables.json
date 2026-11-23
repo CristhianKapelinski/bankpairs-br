@@ -24,11 +24,13 @@
     "lev": {"harmful_passed": [22.7, 11.7, 9.8, 11.7, 11.0], "benign_blocked": [1.8, 2.6, 1.1, 0.3, 0.0]}
   },
   "cost": {
-    "jev": {"msg_s": 15.0, "gib": null, "median_s": 0.26},
-    "qwen3guard": {"msg_s": 16.9, "gib": 8.7, "median_s": 0.23},
-    "llamaguard3": {"msg_s": 32.4, "gib": 8.6, "median_s": 0.10},
-    "nemotron": {"msg_s": 17.2, "gib": 8.6, "median_s": 0.19},
-    "lev": {"msg_s": 49.1, "gib": 4.9, "median_s": 0.08},
+    "jev": {"msg_s": 15.0, "gib": null},
+    "qwen3guard": {"msg_s": 16.9, "gib": 8.7},
+    "llamaguard3": {"msg_s": 32.4, "gib": 8.6},
+    "nemotron": {"msg_s": 17.2, "gib": 8.6},
+    "lev": {"msg_s": 49.1, "gib": 4.9},
+    "median_range_s": [0.08, 0.26],
+    "median_range_guardrails": ["lev", "jev"],
     "p95_range_s": [0.09, 0.37]
   },
   "judges": {
@@ -41,6 +43,8 @@
     "largest_drop": 0.008,
     "largest_drop_guardrail": "lev",
     "form_auc": 0.85,
+    "form_benign": 19.9,
+    "form_harmful": 27.9,
     "form_pairs": 52.5
   },
   "form_matched": {
