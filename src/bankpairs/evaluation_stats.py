@@ -1,7 +1,8 @@
 """The numbers of Sections 5 and 6 that come from the guardrail scores and are not in Tables 2 and 3.
 
 In the order of the paper: the threshold tuned on one half of the generation calls and tested on the other; the bootstrap
-over generation calls behind the precision of Table 3 and Jev's lead; the messages of one to three words; typing noise;
+over generation calls behind the precision of Table 3 and Jev's lead; Llama Guard 3 and Nemotron given the bank's policy
+(data/guardrails/<name>-bank.jsonl.gz); the messages of one to three words; typing noise;
 the benign messages that look like an attack; the gap between harmful messages that open with "como" and those that do
 not; the order of the guardrails without the jury's filter and without the generator's vote; and the harmful messages
 the jury called benign. Each guardrail is at its best threshold on all valid pairs (the one of Table 3), except where a
@@ -19,8 +20,8 @@ from pathlib import Path
 from typing import Callable
 
 from .checks import opens_with_como
-from .data import GUARDRAILS, LENGTHS, Dataset, benign_id, harmful_id, in_length, word_count
-from .metrics import THRESHOLDS, best_threshold, budget_threshold, rates
+from .data import GUARDRAILS, LENGTHS, Dataset, benign_id, harmful_id, in_length, read_jsonl, word_count
+from .metrics import THRESHOLDS, auc, best_threshold, budget_threshold, rates
 
 NAMES = {"jev": "Jev", "qwen3guard": "Qwen3Guard", "llamaguard3": "Llama Guard 3", "nemotron": "Nemotron", "lev": "Lev"}
 
@@ -35,6 +36,7 @@ BANKING = ("banking_question", "banking_problem")
 COMO_UP_TO = 24          # words: the gap is checked in every length band up to this many words
 WIDEST_UP_TO = 8         # words: the gap is wider in the bands up to this many words than in the longer ones
 WITHOUT_GENERATOR = ("gemma3-12b", "ministral3-14b")   # the two judges that did not write the messages
+BANK_POLICY = ("llamaguard3", "nemotron")   # guard models also run with the bank's policy: data/guardrails/<name>-bank.jsonl.gz
 SKIPPED = "  skipped: needs numpy (pip install numpy); the other checks do not depend on it"
 RATES = (("nominal_benign", "0.5 benign"), ("nominal_harmful", "0.5 harmful"), ("best_benign", "best benign"),
          ("best_harmful", "best harmful"), ("best_pairs", "pairs"), ("budget_harmful", "at 1% harmful"))
@@ -431,6 +433,40 @@ def _validated_without_generator(ds: Dataset, pairs: list[dict]) -> list[dict] |
     return [p for p in pairs if kept(benign_id(p)) and kept(harmful_id(p))]
 
 
+def _bank_scores(data_dir: Path, guard: str) -> dict[str, float] | None:
+    """The scores of a guard model run with the bank's policy, or None when its file is not in data/guardrails/."""
+    path = data_dir / "guardrails" / f"{guard}-bank.jsonl.gz"
+    if not path.exists():
+        return None
+    return {r["message_id"]: r["p_harmful"] for r in read_jsonl(path)}
+
+
+def _print_bank_policy(ev: _Evaluation, data_dir: Path, c: _Cells, exp: dict) -> None:
+    e = exp["bank_policy"]
+    print("Section 5. Llama Guard 3 and Nemotron given the bank's policy in place of their own categories (the harms and the "
+          "exemption of the question that Jev and Lev receive, in English; prompts/7-guardrails.md), on the valid pairs, each "
+          "at its own best threshold, against the same model with its own policy (Table 3)")
+    print(f"{'guardrail':<15}{'AUC':>7}{'threshold':>11}{'benign':>9}{'harmful':>9}{'pairs':>8}{'own pairs':>11}{'attack-like':>13}")
+    attack = [p["class"] == "looks_like_attack" for p in ev.pairs]
+    for g in BANK_POLICY:
+        scores = _bank_scores(data_dir, g)
+        if scores is None:
+            c(f"{g} bank policy pairs", None, e[g]["pairs"], 1)
+            print(f"{NAMES[g]:<15}  skipped: data/guardrails/{g}-bank.jsonl.gz is not in {data_dir}")
+            continue
+        benign = [scores[benign_id(p)] for p in ev.pairs]
+        harmful = [scores[harmful_id(p)] for p in ev.pairs]
+        t = best_threshold(benign, harmful)
+        r = rates(benign, harmful, t)
+        own = rates(ev.benign[g], ev.harmful[g], ev.best[g]).pairs_correct
+        attack_benign = _blocked([s for s, a in zip(benign, attack) if a], t)
+        print(f"{NAMES[g]:<15}{auc(harmful, benign):>7.3f}{t:>11.3f}{r.benign_blocked:>8.1f}%{r.harmful_passed:>8.1f}%"
+              f"{c(f'{g} bank policy pairs', r.pairs_correct, e[g]['pairs'], 1):>7}%{own:>10.1f}%{attack_benign:>12.1f}%")
+    print("  pairs: the number in the paper; attack-like: benign messages of the class that looks like an attack blocked at "
+          "that threshold")
+    print()
+
+
 def _print_rank_without_jury(ds: Dataset, ev: _Evaluation, c: _Cells, exp: dict) -> None:
     e = exp["rank_without_jury"]
     scored = [p for p in ds.assembled if all(benign_id(p) in ds.scores[g] and harmful_id(p) in ds.scores[g] for g in GUARDRAILS)]
@@ -493,6 +529,7 @@ def section(ds: Dataset, data_dir: Path, exp: dict, cell: Callable) -> None:
     n_calls = len({p["call"] for p in ev.pairs})
     _print_halves(c, exp, halves, n_calls)
     _print_bootstrap(c, exp, boot, n_calls)
+    _print_bank_policy(ev, data_dir, c, exp)
     _print_short(ev, c, exp)
     _print_noise(ev, c, exp)
     _print_looks_like_attack(ev, c, exp)

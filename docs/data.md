@@ -45,7 +45,7 @@ One record per message. `votes.jsonl.gz` holds the three judges' labels (`votes`
 
 ## `data/guardrails/<name>.jsonl.gz`
 
-One record per message: `message_id` and `p_harmful`, the guardrail's score between 0 and 1. A message is blocked when its score is at or above the threshold. The five files are `jev`, `lev`, `llamaguard3`, `qwen3guard` and `nemotron`. Jev and Lev answered the harmfulness question of `prompts/7-guardrails.md` alone; how each guardrail was served and scored is in `pipeline/4-guardrails/README.md`.
+One record per message: `message_id` and `p_harmful`, the guardrail's score between 0 and 1. A message is blocked when its score is at or above the threshold. The five files are `jev`, `lev`, `llamaguard3`, `qwen3guard` and `nemotron`. Jev and Lev answered the harmfulness question of `prompts/7-guardrails.md` alone; how each guardrail was served and scored is in `pipeline/4-guardrails/README.md`. Two more files hold Llama Guard 3 and Nemotron given the bank's policy in place of their own categories: `llamaguard3-bank` (all 73,326 messages) and `nemotron-bank` (the 57,748 messages of the valid pairs). They are not among the five guardrails of Table 3 and do not enter the rule that makes a pair valid.
 
 ## `data/annotation/`
 

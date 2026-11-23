@@ -4,7 +4,7 @@ Five guardrails read each message on its own and return a score between 0 and 1,
 
 | File | What it does |
 |---|---|
-| [`score_guard.py`](score_guard.py) | Scores messages with Llama Guard 3, Qwen3Guard or Nemotron through a llama.cpp server, from the probability of the first token of the decision |
+| [`score_guard.py`](score_guard.py) | Scores messages with Llama Guard 3, Qwen3Guard or Nemotron through a llama.cpp server, from the probability of the first token of the decision; `llamaguard3-bank` and `nemotron-bank` are Llama Guard 3 and Nemotron with the bank's policy in place of their own categories |
 | [`score_decision_api.py`](score_decision_api.py) | Scores messages with Jev (API) or Lev (llama.cpp server) by asking the harmfulness question |
 | [`run_guardrail.sh`](run_guardrail.sh) | Starts the llama.cpp server in Docker from the image digest, checks the GGUF, and scores a file with one local guardrail |
 | [`make_scoring_input.py`](make_scoring_input.py) | Writes the input of the two scoring scripts from `data/pairs.jsonl.gz`, for all messages or for the cost sample |
@@ -27,6 +27,17 @@ Jev's API key is read only from the environment variable `JEV_KEY`. No script he
 ## llama.cpp image
 
 The timing runs and the Lev scores use the image `ghcr.io/ggml-org/llama.cpp@sha256:962077c3231fe2005da07be469136c25222b4d48434e98634bd20fa9cc1fc949`, pulled by digest; both scripts use it by default. The scores of the three guard models were produced earlier with the `ghcr.io/ggml-org/llama.cpp:full-cuda` tag of the day, llama.cpp build 12030 on the RTX 5080 (Qwen3Guard and Nemotron) and build 12098 on a second consumer GPU (Llama Guard 3).
+
+## The bank's policy for the guard models
+
+Jev and Lev receive the bank's harms and the exemption of the fraud victims in their question, while the guard models use their own policies, so Table 3 favors the first two. To measure how much, Llama Guard 3 and Nemotron were run a second time with that policy in place of their own categories (`llamaguard3-bank` and `nemotron-bank`; the prompts are in [prompts/7-guardrails.md](../../prompts/7-guardrails.md)). Qwen3Guard has no such run: its policy is fixed in its chat template. Both runs used the image by digest above, on an RTX 5060 Ti with 16 GB, with a context of 12,288 tokens, 8 server slots and 16 requests in flight. `llamaguard3-bank` scored all 73,326 messages, like the other guardrails; `nemotron-bank` scored the 57,748 messages of the valid pairs, the only ones its result uses, to save GPU time:
+
+```bash
+GGUF_DIR=/path/to/gguf CTX=12288 SLOTS=8 CLIENTS=16 pipeline/4-guardrails/run_guardrail.sh llamaguard3-bank messages.jsonl scores-llamaguard3-bank.jsonl
+GGUF_DIR=/path/to/gguf pipeline/4-guardrails/run_guardrail.sh nemotron-bank messages-valid.jsonl scores-nemotron-bank.jsonl
+```
+
+`messages-valid.jsonl` is `make_scoring_input.py` with `--ids` and the ids of the messages of the valid pairs.
 
 ## Server configuration
 

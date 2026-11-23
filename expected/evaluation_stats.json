@@ -36,6 +36,7 @@
     "share_up_to_24_words": 98.9,
     "guardrails_widest_up_to_8_words": 5
   },
+  "bank_policy": {"llamaguard3": {"pairs": 95.8}, "nemotron": {"pairs": 95.3}},
   "rank_without_jury": {"assembled": 1, "without_generator_vote": 1, "assembled_pairs_right": [77.9, 92.3],
                         "without_generator_pairs": 30680, "without_generator_pairs_right": [85.8, 96.9]},
   "harmful_called_benign": {

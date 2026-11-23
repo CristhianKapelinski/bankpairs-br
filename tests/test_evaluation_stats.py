@@ -129,7 +129,8 @@ def test_without_numpy_the_resampling_cells_are_skipped_and_counted(monkeypatch,
     es.section(ds, Path("unused"), exp, without)
     out = capsys.readouterr().out
     assert "skipped: needs numpy" in out
-    assert without.skipped == len(set(with_numpy.labels) - set(without.labels)) > 0
+    # the scores of the bank's policy are not in this dataset, so both runs skip those cells; numpy accounts for the rest
+    assert without.skipped - with_numpy.skipped == len(set(with_numpy.labels) - set(without.labels)) > 0
     assert set(without.labels) < set(with_numpy.labels)
 
 
