@@ -28,7 +28,7 @@ NAMES = {"jev": "Jev", "qwen3guard": "Qwen3Guard", "llamaguard3": "Llama Guard 3
 # Modules with a ``section(ds, data_dir, exp, cell)`` that read their own expected/<module>.json, in the order of the
 # paper; one is called only if its file exists in this package. The sections of this file come between the two lists.
 SECTIONS_BEFORE = ("generation_stats", "messages_stats", "dataset_stats")
-SECTIONS_AFTER = ("evaluation_stats",)
+SECTIONS_AFTER = ("evaluation_stats", "details_stats")
 
 
 class Checker:
