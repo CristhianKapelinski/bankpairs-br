@@ -193,8 +193,8 @@ def _guardrails_section(ds: Dataset, sample: dict, rows: list[dict], exp: dict, 
     thresholds = guardrail_thresholds(ds)
     agreement = human_agreement(ds, sample, rows, thresholds)
     e = exp["agreement"]
-    print("Section 5. Annotated messages where three or more guardrails disagree with the label: messages each annotator "
-          "labeled benign or harmful, and how many of them each guardrail's decision matches")
+    print("Section 5. Annotated messages of pairs where three or more guardrails disagree with the label: messages each "
+          "annotator labeled benign or harmful, and how many of them each guardrail's decision matches")
     jev_most = True
     for k, (annotator, (answered, agree)) in enumerate(agreement.items()):
         best_other = max(agree[g] for g in GUARDRAILS if g != "jev")
