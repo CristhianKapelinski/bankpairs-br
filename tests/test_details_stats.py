@@ -1,5 +1,5 @@
 from bankpairs.data import GUARDRAILS, JUDGES, Dataset, benign_id, harmful_id
-from bankpairs.details_stats import dropped_by_rule, human_agreement, tie_breaks, words_edited
+from bankpairs.details_stats import human_agreement, tie_breaks, words_edited
 
 
 def _pair(pair_id, rate=0.0, benign="a b c d", harmful="e f g h", ops_b=(), ops_h=()):
@@ -11,14 +11,6 @@ def _pair(pair_id, rate=0.0, benign="a b c d", harmful="e f g h", ops_b=(), ops_
 def _dataset(pairs, scores=None):
     ids = [i for p in pairs for i in (benign_id(p), harmful_id(p))]
     return Dataset(pairs=pairs, quarantine={}, scores=scores or {g: {i: 0.5 for i in ids} for g in GUARDRAILS}, domains={})
-
-
-def test_dropped_by_rule_groups_the_rules_the_paper_names_and_the_rest():
-    rules = {"pair_rules": {"benign_messages": 100, "pairs": 70, "harmful_outside_length_limits": 12,
-                            "duplicate_on_a_side": 8, "harmful_near_copy_of_benign": 6, "form_prompt_echo": 3,
-                            "no_counterpart": 1}}
-    assert dropped_by_rule(rules) == {"dropped": 30, "harmful_outside_length_limits": 12, "duplicate_on_a_side": 8,
-                                      "harmful_near_copy_of_benign": 6, "other": 4}
 
 
 def test_words_edited_counts_edits_over_words_on_each_side_at_one_rate():

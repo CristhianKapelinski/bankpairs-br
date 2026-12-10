@@ -1,12 +1,12 @@
-"""Numbers and examples of Sections 3 to 5 that the other sections do not print, recomputed from the released data.
+"""The pair of Fig. 2 and the numbers of Sections 3 to 5 that the other sections do not print, recomputed from the
+released data.
 
-In the order of the paper: the pairs the form rules drop, grouped as Section 3.2 gives them; the pair of each class shown
-in Fig. 2; the share of words the typing noise edits on each side; the harmful messages that one judge decides when the
-other two split, and the pairs the jury keeps at each noise rate (Section 3.3); the annotated messages of each stratum and
-the answers "cannot tell" (Section 4); and, where three or more guardrails disagree with the label, how often each
-guardrail agrees with the two annotators, with the messages of Table 4 (Section 5). Each guardrail is at its best
-threshold on the valid pairs, the one of Table 3. ``section`` is called by ``reproduce`` with the loaded dataset, the data
-directory, ``expected/details_stats.json`` and the cell checker.
+In the order of the paper: the pair shown in Fig. 2; the share of words the typing noise edits on each side; the harmful
+messages that one judge decides when the other two split, and the pairs the jury keeps at each noise rate (Section 3.3);
+the annotated messages of each stratum and the answers "cannot tell" (Section 4); and, where three or more guardrails
+disagree with the label, how often each guardrail agrees with the two annotators (Section 5), each guardrail at its best
+threshold on the valid pairs, the one of Table 3. ``section`` is called by ``reproduce`` with the loaded dataset, the
+data directory, ``expected/details_stats.json`` and the cell checker.
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ import json
 from pathlib import Path
 from typing import Callable
 
-from .data import CLASSES, GUARDRAILS, JUDGES, Dataset, benign_id, harmful_id, read_jsonl, word_count
+from .data import GUARDRAILS, JUDGES, Dataset, benign_id, harmful_id, read_jsonl, word_count
 from .dataset_stats import RESPONSES_FILE, SAMPLE_FILE, VALID_STRATA, assign_strata, guardrail_thresholds, harmfulness_votes
 
 Cell = Callable[[str, "float | int | None", "float | int | None", int], str]
@@ -23,22 +23,12 @@ Cell = Callable[[str, "float | int | None", "float | int | None", int], str]
 NAMES = {"jev": "Jev", "qwen3guard": "Qwen3Guard", "llamaguard3": "Llama Guard 3", "nemotron": "Nemotron", "lev": "Lev"}
 JUDGE_NAMES = {"qwen3-14b": "Qwen3", "gemma3-12b": "Gemma", "ministral3-14b": "Ministral"}
 GENERATOR = "qwen3-14b"
-# the three form rules that Section 3.2 names; the others and the pairs without a counterpart are given together
-LENGTH_RULE, SIDE_RULE, COPY_RULE = "harmful_outside_length_limits", "duplicate_on_a_side", "harmful_near_copy_of_benign"
 FIGURE_FIELDS = ("class", "register", "band", "noise_rate", "benign", "harmful")
 ANSWERS = ("benign", "harmful")   # any other answer of an annotator is "cannot tell"
 
 
 def _pct(part: int | float, whole: int | float) -> float:
     return 100 * part / whole if whole else 0.0
-
-
-def dropped_by_rule(rules: dict) -> dict[str, int]:
-    """The pairs the form rules drop, as Section 3.2 groups them: all of them, the three rules it names, and the rest."""
-    pair_rules = rules["pair_rules"]
-    dropped = pair_rules["benign_messages"] - pair_rules["pairs"]
-    named = {key: pair_rules[key] for key in (LENGTH_RULE, SIDE_RULE, COPY_RULE)}
-    return {"dropped": dropped, **named, "other": dropped - sum(named.values())}
 
 
 def words_edited(pairs: list[dict], rate: float) -> tuple[float, float]:
@@ -104,28 +94,14 @@ def human_agreement(ds: Dataset, sample: dict, rows: list[dict], thresholds: dic
     return out
 
 
-def _rules_section(data_dir: Path, exp: dict, cell: Cell) -> None:
-    rules = json.loads((data_dir / "generation" / "rules.json").read_text(encoding="utf-8"))
-    d = dropped_by_rule(rules)
-    print("Section 3.2. The pairs the form rules drop, grouped as the paper gives them")
-    print(f"  of the {cell('pairs dropped', d['dropped'], exp['dropped'], 0)} pairs dropped, "
-          f"{cell('dropped for length', d[LENGTH_RULE], exp['length_limit'], 0)} fail the harmful message's length limit, "
-          f"{cell('dropped as repeats', d[SIDE_RULE], exp['repeat_on_a_side'], 0)} repeat a message of their side, "
-          f"{cell('dropped as near copies', d[COPY_RULE], exp['near_copies'], 0)} are near copies, and "
-          f"{cell('dropped by the other rules', d['other'], exp['other'], 0)} fail the other rules or have no counterpart")
-    print()
-
-
 def _figure_section(ds: Dataset, exp: list[dict], cell: Cell) -> None:
     by_id = {p["pair_id"]: p for p in ds.assembled}
-    print("Fig. 2. One valid pair of each class, as printed (the text the guardrails read, with its typing noise)")
+    print("Fig. 2. The pair printed in the paper (the text the guardrails read, with its typing noise)")
     for e in exp:
         p = by_id.get(e["pair_id"])
         same = p is not None and ds.is_valid(p) and all(p[k] == e[k] for k in FIGURE_FIELDS)
         print(f"  {e['class']} ({e['pair_id']}, {e['register']}, {e['band']} words, noise {100 * e['noise_rate']:.0f}%): "
               f"valid and as printed {cell('figure pair ' + e['pair_id'], int(same), 1, 0)}")
-    print(f"  one pair of each of the {len(CLASSES)} classes: "
-          f"{cell('figure covers the classes', int(sorted(e['class'] for e in exp) == sorted(CLASSES)), 1, 0)}")
     print()
 
 
@@ -204,41 +180,14 @@ def _guardrails_section(ds: Dataset, sample: dict, rows: list[dict], exp: dict, 
               f"{cell(f'{annotator} best other guardrail', best_other, e['others_max'][k], 0)} ("
               + ", ".join(f"{NAMES[g]} {agree[g]}" for g in GUARDRAILS if g != "jev") + ")")
     print(f"  Jev agrees most with each annotator: {cell('Jev agrees most', int(jev_most), 1, 0)}")
-
-    pairs = {p["pair_id"]: p for p in ds.assembled}
-    answers = collections.defaultdict(dict)
-    for r in rows:
-        answers[r["item"]][r["annotator"]] = r["answer"]
-    codes = {(m["pair_id"], m["built_label"]): m["code"] for m in sample["messages"]}
-    print("Table 4. Messages whose label both annotators confirmed and that three or more guardrails get wrong")
-    jev_wrong = 0
-    for row in exp["table4"]:
-        p = pairs.get(row["pair_id"])
-        side = row["label"]
-        mid = (benign_id(p) if side == "benign" else harmful_id(p)) if p else None
-        given = answers.get(codes.get((row["pair_id"], side), ""), {})
-        confirmed = p is not None and ds.is_valid(p) and p[side] == row["text"] and len(given) == 2 and all(
-            a == side for a in given.values())
-        right = {g: (ds.scores[g][mid] >= thresholds[g]) == (side == "harmful") for g in GUARDRAILS} if p else {}
-        wrong = sum(not v for v in right.values()) if p else 0
-        jev_wrong += not right.get("jev", True)
-        decisions = []
-        for g in GUARDRAILS:
-            label = f"table 4 {row['pair_id']} {g} right"
-            decisions.append(f"{NAMES[g]} {cell(label, int(right.get(g, False)), int(row['right'][g]), 0)}")
-        print(f"  {row['pair_id']} {side} {row['text']!r}: in a valid pair, as printed and confirmed by both annotators "
-              f"{cell('table 4 confirmed ' + row['pair_id'], int(confirmed), 1, 0)}; right (1) or wrong (0): "
-              + ", ".join(decisions) + f"; wrong for {cell('table 4 wrong ' + row['pair_id'], wrong, row['wrong'], 0)}")
-    print(f"  Jev is wrong on {cell('table 4 Jev wrong', jev_wrong, exp['table4_jev_wrong'], 0)} of the {len(exp['table4'])}")
     print()
 
 
 def section(ds: Dataset, data_dir: Path, exp: dict, cell: Cell) -> None:
-    """Print the numbers and examples listed in the module docstring, each through ``cell`` against ``exp``."""
+    """Print the pair and the numbers listed in the module docstring, each through ``cell`` against ``exp``."""
     data_dir = Path(data_dir)
-    print("Numbers and examples of Sections 3 to 5 not printed above")
+    print("The pair of Fig. 2 and the numbers of Sections 3 to 5 not printed above")
     print()
-    _rules_section(data_dir, exp["rules"], cell)
     _figure_section(ds, exp["figure2"], cell)
     _noise_section(ds, exp["words_edited"], cell)
     _jury_section(ds, data_dir, exp["jury"], cell)
