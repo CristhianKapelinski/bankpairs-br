@@ -1,0 +1,25 @@
+{
+  "title": "BankPairs-BR: Generating Paired Benign and Harmful Messages for Testing Guardrails (research artifact)",
+  "upload_type": "dataset",
+  "access_right": "open",
+  "license": "cc-by-4.0",
+  "creators": [
+    {"name": "Kapelinski, Cristhian", "affiliation": "Universidade Federal do Pampa (UNIPAMPA)", "orcid": "0009-0005-5750-022X"},
+    {"name": "Hayashi, Victor Takashi", "affiliation": "Universidade de São Paulo (USP)", "orcid": "0000-0001-6672-4296"},
+    {"name": "Kreutz, Diego", "affiliation": "Universidade Federal do Pampa (UNIPAMPA)", "orcid": "0000-0003-0830-0238"},
+    {"name": "Miers, Charles Christian", "affiliation": "Universidade do Estado de Santa Catarina (UDESC)", "orcid": "0000-0002-1976-0478"},
+    {"name": "Caetano de Oliveira, Diego E. G.", "affiliation": "Universidade do Estado de Santa Catarina (UDESC)", "orcid": "0009-0002-0092-947X"},
+    {"name": "Simplicio Jr., Marcos A.", "affiliation": "Universidade de São Paulo (USP)", "orcid": "0000-0001-5227-7165"}
+  ],
+  "keywords": [
+    "guardrails",
+    "large language models",
+    "information security",
+    "online banking",
+    "synthetic data",
+    "Brazilian Portuguese",
+    "AINA 2027",
+    "research artifact"
+  ],
+  "description": "<p>Dataset, code and prompts of the paper <strong>BankPairs-BR: Generating Paired Benign and Harmful Messages for Testing Guardrails</strong>, submitted to AINA 2027 (under review).</p><p>A guardrail is the filter that decides, for each incoming message, whether a bank's language-model assistant may answer it. It can fail in two ways: it can block a customer who reports a cloned card, or it can pass a request to clone one. Measuring both needs messages like the ones customers write, and banks cannot share those. BankPairs-BR is a method that builds such a test set from public data only, and the dataset it produced: 28,874 pairs in which the benign message and its harmful counterpart come from the same synthetic customer, in the same concrete situation, register and target length, with typing noise at the same rate.</p><p>The record holds the dataset, the code and prompts of every stage that produced it (generation, jury, guardrails, cost, human annotation), the intermediate records of the generation, the labels of the jury, the scores and timing runs of the five guardrails, the human annotation, and the analysis that recomputes every number of the paper from them.</p><p>Licenses: code under MIT; data in <code>data/</code> under CC BY 4.0, except <code>data/reference/</code> (CC BY 4.0, with its own attribution) and the three zips in <code>data/platform/</code>, open data of the Brazilian federal government redistributed unchanged with credit to the source.</p><p><strong>Content warning.</strong> The harmful side of each pair asks for help with fraud or another crime, in Portuguese. The files hold requests only, no answers, and no real customer text.</p>"
+}

@@ -164,7 +164,7 @@ BankPairs-BR is built as a **test set** for guardrails in front of a bank's assi
 ```bibtex
 @inproceedings{bankpairsbr2027,
   title = {{BankPairs-BR}: Generating Paired Benign and Harmful Messages for Testing Guardrails},
-  author = {Anonymous Author(s)},
+  author = {Kapelinski, Cristhian and Hayashi, Victor Takashi and Kreutz, Diego and Miers, Charles Christian and Caetano de Oliveira, Diego E. G. and Simplicio Jr., Marcos A.},
   booktitle = {Submitted to AINA 2027},
   year = {2027}
 }
