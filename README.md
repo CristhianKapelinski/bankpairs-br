@@ -170,6 +170,8 @@ BankPairs-BR is built as a **test set** for guardrails in front of a bank's assi
 }
 ```
 
+This version of the repository (v1.1.0) is archived on Zenodo with the DOI [10.5281/zenodo.25256760](https://doi.org/10.5281/zenodo.25256760).
+
 ## License
 
 Code: MIT ([LICENSE](LICENSE)). Data in `data/`: Creative Commons Attribution 4.0 International ([DATA_LICENSE](DATA_LICENSE)), except `data/reference/`, which keeps its own license (CC BY 4.0, [attribution](data/reference/banking77-ptbr/ATTRIBUTION.md)), and the three zips in `data/platform/`, open data of the Brazilian federal government redistributed unchanged with credit to the source ([attribution](data/platform/ATTRIBUTION.md)).
