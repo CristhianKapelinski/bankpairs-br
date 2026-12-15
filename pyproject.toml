@@ -7,6 +7,14 @@ name = "bankpairs"
 version = "1.1.0"
 description = "Paired benign and harmful synthetic customer messages in Brazilian Portuguese for testing banking guardrails"
 readme = "README.md"
+authors = [
+    {name = "Cristhian Kapelinski"},
+    {name = "Victor Takashi Hayashi"},
+    {name = "Diego Kreutz"},
+    {name = "Charles Christian Miers"},
+    {name = "Diego E. G. Caetano de Oliveira"},
+    {name = "Marcos A. Simplicio Jr."},
+]
 license = {text = "MIT"}
 requires-python = ">=3.10"
 dependencies = []
